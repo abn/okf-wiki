@@ -189,6 +189,22 @@ func extractRawBlockText(n ast.Node, src []byte, b *strings.Builder) {
 		if lang := string(nn.Language(src)); lang == "mermaid" || lang == chartLang {
 			return
 		}
+		if lang := string(nn.Language(src)); lang == galleryLang {
+			// A gallery is furniture, not prose, so its raw lines (image
+			// syntax) would only surface as markup. Its captions do, the way
+			// prose indexes an image's alt.
+			var body strings.Builder
+			for i := 0; i < nn.Lines().Len(); i++ {
+				line := nn.Lines().At(i)
+				body.Write(line.Value(src))
+			}
+			items, _ := parseGalleryLines(body.String())
+			for _, item := range items {
+				b.WriteString(item.Alt)
+				b.WriteByte(' ')
+			}
+			return
+		}
 		for i := 0; i < nn.Lines().Len(); i++ {
 			line := nn.Lines().At(i)
 			b.Write(line.Value(src))

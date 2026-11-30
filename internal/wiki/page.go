@@ -97,9 +97,12 @@ type shellData struct {
 	HasMermaid bool
 	// HasCharts is true when this page carries a chart, so the chart client is
 	// only sent to the pages that need it.
-	HasCharts  bool
-	Breadcrumb template.HTML
-	Nav        template.HTML
+	HasCharts bool
+	// HasGalleries is true when this page carries a gallery, so the gallery
+	// client is only sent to the pages that need it.
+	HasGalleries bool
+	Breadcrumb   template.HTML
+	Nav          template.HTML
 	// TopNav is the header's links, in the order they were configured.
 	TopNav template.HTML
 	// TopNavInternal and TopNavExternal are those same links split by kind, for
@@ -486,6 +489,7 @@ func (r *Renderer) RenderPage(p Page) (string, error) {
 		Offline:        r.cfg.Offline,
 		HasMermaid:     strings.Contains(p.Body, `<pre class="mermaid">`),
 		HasCharts:      strings.Contains(p.Body, chartMarker),
+		HasGalleries:   p.hasGallery,
 		Breadcrumb:     template.HTML(r.breadcrumbHTML(p)),
 		Nav:            template.HTML(r.sidebarHTML(p.Section, p.Slug)),
 		TopNav:         template.HTML(r.topNavHTML()),

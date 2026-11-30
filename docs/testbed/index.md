@@ -15,6 +15,7 @@ Nothing here is documentation about the renderer itself. That is
 | [Code](code.md) | Highlighting across languages, and unknown languages |
 | [Charts](charts.md) | Vega-Lite line, bar, scatter and quadrant charts, inline and from data files |
 | [Diagrams](diagrams.md) | Mermaid flowcharts, sequence diagrams, state machines |
+| [Galleries](galleries.md) | A five-image carousel and a single image |
 | [Headings](headings.md) | Table of contents depth, repeated and colliding headings |
 | [First run](nested/setup/first-run.md) | A page two directories deep, and links out of it |
 

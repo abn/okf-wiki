@@ -90,6 +90,7 @@ which takes focus when the drawer opens.
 | `{{.Offline}}` | true when the page is written for opening without a server |
 | `{{.HasMermaid}}` | true when this page carries a diagram; the default template does not need it, since `diagrams.js` loads the runtime itself |
 | `{{.HasCharts}}` | true when this page carries a chart, so the template loads `charts.js` only there |
+| `{{.HasGalleries}}` | true when this page carries a gallery, so the template loads `gallery.js` only there |
 | `{{.GraphBase}}` `{{.GraphHref}}` | where the graph catalogue is fetched and where the graph page lives |
 | `{{.BundleHref}}` | the wiki's own `okf-bundle.zip`, empty without `--bundle`, and on a group index and the graph view of a group-rooted tree |
 | `{{.AssetVersion}}` | the resolved theme's content hash |

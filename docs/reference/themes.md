@@ -96,6 +96,7 @@ These are the keys the default theme publishes, and the ones worth replacing:
 | `search.js` | the search client. Theme-agnostic; the default's works unchanged. A replacement must keep the offline data-script branch, or search returns nothing from a `file://` folder. |
 | `graph.js` | the graph view client. The graph page body loads it, not the template; a theme that inherits it keeps the drawing and its controls. |
 | `diagrams.js` | the diagram runtime. The default's reads its palette from `--diagram-*` custom properties, so a theme that inherits it recolours every diagram by declaring those and nothing else. The default declares a light set in `:root` and redeclares the whole set under both dark grounds, since one value cannot serve both; a theme that declares them once gets one palette in both. It is loaded as a classic deferred script; a theme that changes the template should keep that or the diagram source stays unrendered. |
+| `gallery.js` | the gallery client, loaded only on a page with a gallery (`{{.HasGalleries}}`). It turns the server-rendered figure stack into a staged carousel and opens the viewer with the whole gallery. |
 | `charts.js` | the chart runtime, loaded only on a page with a chart (`{{.HasCharts}}`). The default's hands Vega-Lite `var(--chart-*)` references rather than colours: `--chart-1` to `--chart-6` for series, `--chart-ink`, `--chart-muted`, `--chart-grid` and `--chart-axis` for text and rules, and `--chart-font`. A theme recolours every chart by declaring those, and a drawn chart follows a theme toggle without being redrawn. The structural tokens point at `--color-*` tokens, so only the series need dark values. |
 
 A theme may add keys the default does not have. A key only the default declares
@@ -280,7 +281,7 @@ by width, the default drops the keyboard hints from the footer and keeps only it
 actions as 44px pills, hiding the footer when none is shown. The close button
 shows its `.search-close-text` label, "Cancel", in place of the ESC key.
 
-`diagrams.js` wraps each diagram in `mermaid-frame` with a `mermaid-toolbar`
+`gallery.js` reads the `wiki-gallery` figure stacks in the prose, builds the staged carousel from them (`wiki-gallery-stage`, `wiki-gallery-caption`, `wiki-gallery-controls`, `wiki-gallery-prev`, `wiki-gallery-dots`, `wiki-gallery-dot`, `wiki-gallery-next` and `wiki-gallery-counter`), and hands the stage to the lightbox. `diagrams.js` wraps each diagram in `mermaid-frame` with a `mermaid-toolbar`
 carrying `mermaid-type`, `mermaid-actions`, the card zoom in `mermaid-zoom`,
 `mermaid-zoom-out`, `mermaid-zoom-in` and `mermaid-zoom-pct`, and the
 `mermaid-copy` and `mermaid-expand` buttons. It adds `mermaid-rendered` and
@@ -288,7 +289,10 @@ builds the lightbox out of `wiki-lbx` with its `wiki-lbx-bar`, `wiki-lbx-id`,
 `wiki-lbx-pill`, `wiki-lbx-title`, `wiki-lbx-ctrls`, `wiki-lbx-btn`,
 `wiki-lbx-stage`, `wiki-lbx-content` and `wiki-lbx-hint`. The same viewer opens on a
 content image clicked inside `.prose`; then `wiki-lbx-pill` reads Image
-and the title is the image's alt. A diagram that will
+and the title is the image's alt. A gallery opens the same viewer with a
+bottom rail (`wiki-lbx-rail`, `wiki-lbx-dots`, `wiki-lbx-dot`, `wiki-lbx-counter`)
+carrying prev, one dot per image and a counter, instead of the hint, and the
+same keys move between images. A diagram that will
 not parse keeps `mermaid-fallback` on the source element and gains a
 `mermaid-error` card with `mermaid-error-head`, `mermaid-error-detail` and
 `mermaid-error-source`.
@@ -296,6 +300,10 @@ not parse keeps `mermaid-fallback` on the source element and gains a
 A theme that replaces `template.html` must load `charts.js` the way the
 default does, `{{if .HasCharts}}<script src="{{.Base}}charts.js?v={{.AssetVersion}}" defer></script>{{end}}`,
 or each chart stays an empty reserved box above its data table.
+
+A theme that replaces `template.html` must load `gallery.js` the way the
+default does, `{{if .HasGalleries}}<script src="{{.Base}}gallery.js?v={{.AssetVersion}}" defer></script>{{end}}`,
+or a page with a gallery renders the readable stack with no carousel.
 
 `charts.js` draws into the `chart-view` of each `figure.chart`, reading the
 spec from its `chart-spec` script, and marks the view `is-drawn` and the figure

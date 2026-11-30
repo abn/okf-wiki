@@ -1180,6 +1180,65 @@ pre.mermaid.mermaid-rendered { cursor: zoom-in; }
 .mermaid-frame:has(.mermaid-error) { border-color: var(--status-danger-line); background: var(--status-danger-tint); }
 .mermaid-frame:has(.mermaid-error) .mermaid-toolbar { background: transparent; }
 
+/* ------------------------------------------------------------ image gallery
+   The server renders one figure per image, which is the readable stack with
+   no script. gallery.js replaces the stack with a stage, a caption and a
+   control row, carrying the same images. */
+.wiki-gallery { margin: var(--space-6) 0; }
+.wiki-gallery-figure { margin: 0 0 var(--space-3); }
+.wiki-gallery-figure:last-child { margin-bottom: 0; }
+.wiki-gallery-figure img { max-width: 100%; height: auto; border-radius: var(--radius-lg); display: block; margin: 0 auto; }
+.wiki-gallery-caption {
+  padding: var(--space-2) var(--space-1) 0; text-align: center;
+  color: var(--color-text-muted); font-size: var(--text-sm); font-style: italic;
+}
+/* The enhanced carousel: one framed stage, a caption, a control row. The
+   stage caps its height so a tall image stays a card rather than a page. */
+.wiki-gallery-stage {
+  position: relative; border: 1px solid var(--color-line); border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken); overflow: hidden; cursor: zoom-in;
+  text-align: center; line-height: 0;
+}
+.wiki-gallery-stage img {
+  display: block; max-width: 100%; max-height: 70vh; width: auto; height: auto; margin: 0 auto;
+}
+.wiki-gallery.is-enhanced .wiki-gallery-caption { padding: var(--space-3) 0 0; }
+.wiki-gallery-controls {
+  display: flex; align-items: center; justify-content: center;
+  gap: var(--space-3); padding-top: var(--space-2);
+}
+.wiki-gallery-prev, .wiki-gallery-next {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 44px; min-height: 44px; padding: 0 var(--space-3);
+  background: transparent; border: 1px solid var(--color-line); border-radius: var(--radius-md);
+  color: var(--color-text-muted); font-size: var(--text-sm); line-height: 1; cursor: pointer;
+  transition: color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.wiki-gallery-prev:hover, .wiki-gallery-next:hover {
+  color: var(--color-accent-text); border-color: var(--color-accent-ring); background: var(--color-bg-elevated);
+}
+.wiki-gallery-dots { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 8px; max-width: 360px; }
+/* Dot hit areas are 24px while the visual dot is 10px: WCAG 2.2 AA asks for
+   24px, and the header controls' 44px is reserved for full-width actions. */
+.wiki-gallery-dot {
+  position: relative; width: 24px; height: 24px; padding: 0; border: none;
+  border-radius: 50%; background: transparent; cursor: pointer;
+}
+.wiki-gallery-dot::before {
+  content: ""; position: absolute; top: 7px; left: 7px; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--color-line-control);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.wiki-gallery-dot:hover::before { background: var(--color-heading); }
+.wiki-gallery-dot[aria-current="true"]::before { background: var(--color-accent); transform: scale(1.4); }
+.wiki-gallery-counter {
+  font-variant-numeric: tabular-nums; font-family: var(--font-ui);
+  font-size: var(--text-xs); color: var(--color-text-faint); min-width: 56px; text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wiki-gallery-dot::before, .wiki-gallery-prev, .wiki-gallery-next, .wiki-lbx-dot::before { transition: none; }
+}
+
 /* ------------------------------------------------- full-screen diagram view
    The viewer stages a diagram on a dark field in both grounds. It is a
    different surface from the page, so it borrows nothing from the page's
@@ -1230,6 +1289,29 @@ pre.mermaid.mermaid-rendered { cursor: zoom-in; }
   text-align: center; color: var(--lb-hint); font-size: 11px; letter-spacing: 0.04em;
   pointer-events: none;
 }
+/* A gallery adds its controls below the stage in the viewer: prev/next, a
+   dot per image and a counter, the way the page shows the same gallery. The
+   hint is hidden while the rail is on. */
+.wiki-lbx-rail {
+  display: flex; align-items: center; justify-content: center; gap: var(--space-2);
+  flex: none; padding: var(--space-2) var(--space-3); padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
+  border-top: 1px solid var(--lb-line); background: var(--lb-bar);
+}
+.wiki-lbx-rail-btn { min-width: 44px; min-height: 44px; border-radius: var(--radius-md); }
+.wiki-lbx-dots { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; }
+/* Same 24px hit area as the inline gallery dots; see the gallery comment above. */
+.wiki-lbx-dot {
+  position: relative; width: 24px; height: 24px; padding: 0; border: none;
+  border-radius: 50%; background: transparent; cursor: pointer;
+}
+.wiki-lbx-dot::before {
+  content: ""; position: absolute; top: 8px; left: 8px; width: 8px; height: 8px;
+  border-radius: 50%; background: color-mix(in srgb, var(--lb-muted) 70%, transparent);
+  transition: transform var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.wiki-lbx-dot:hover::before { background: var(--lb-text); }
+.wiki-lbx-dot[aria-current="true"]::before { background: var(--lb-accent); transform: scale(1.5); }
+.wiki-lbx-counter { font-family: var(--font-code); font-size: 11px; color: var(--lb-muted); min-width: 56px; text-align: center; }
 
 /* ------------------------------------------------------------------ search */
 .search-modal-backdrop {

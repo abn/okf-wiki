@@ -158,6 +158,13 @@ func (r *customRenderer) renderFencedCodeBlock(w util.BufWriter, source []byte, 
 		}
 	}
 
+	if lang == galleryLang {
+		if html, ok := n.AttributeString(galleryAttr); ok {
+			_, _ = w.Write(html.([]byte))
+			return ast.WalkSkipChildren, nil
+		}
+	}
+
 	if lang == "mermaid" {
 		_, _ = w.WriteString("<pre class=\"mermaid\">\n")
 		_, _ = w.WriteString(codeText)
