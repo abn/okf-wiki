@@ -229,6 +229,28 @@ flowchart LR
    The output directory is emptied first, so a page removed from the bundle does
    not linger.
 
+## Galleries
+
+A gallery is a fenced block with the language `gallery` holding one
+`![caption](src)` per line. The page walk parses the lines, rewrites each source
+the way a prose image's source is rewritten, checks that each image is in the
+bundle, and carries the finished HTML in an attribute on the fence, so the
+node renderer writes it verbatim. A line that is not an image, an image that is
+not in the bundle, or a gallery with no images is recorded as a warning and the
+page renders with what it can reach, the same as an unresolvable prose image;
+neither stops the render. Warnings are named on stderr, capped like title
+warnings, and collected across a tree.
+
+The output of a gallery is a stack of figures, one image per line, each with
+its caption, so the content reads with no script. `gallery.js` turns that stack
+into a framed carousel, one image visible in the stage, its caption under it,
+prev and next buttons, a dot per image and a counter; it is loaded only on a
+page with a gallery. The stage opens the same full-screen viewer as a prose
+image, with the whole gallery behind it: a bottom rail with prev, dots, next
+and a counter, and the same keys and focus behaviour. Captions are indexed by
+search, the way an image's alt is; gallery images are not graph edges, the same
+as prose images.
+
 ## Themes
 
 A theme is resolved once, before any page is rendered, and the result is

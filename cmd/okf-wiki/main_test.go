@@ -341,3 +341,75 @@ func TestReportTitleWarnings(t *testing.T) {
 		})
 	}
 }
+
+// TestReportGalleryWarnings covers the CLI's own naming of gallery problems:
+// the first galleryWarningShown are named, the rest are counted in one line,
+// and the count reads as plural.
+func TestReportGalleryWarnings(t *testing.T) {
+	dir := t.TempDir()
+	must := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	must("index.md", "---\ntitle: Home\n---\n# Home\n")
+	var gallery []string
+	gallery = append(gallery, "```gallery")
+	for i := 0; i < galleryWarningShown+2; i++ {
+		gallery = append(gallery, fmt.Sprintf("![Missing %d](assets/missing%d.svg)", i, i))
+	}
+	gallery = append(gallery, "```")
+	must("gallery.md", "---\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
+
+	r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	reportGalleryWarnings(&out, r)
+
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if len(lines) != galleryWarningShown+1 {
+		t.Fatalf("report has %d lines, want %d:\n%s", len(lines), galleryWarningShown+1, out.String())
+	}
+	if got := lines[0]; !strings.Contains(got, "okf-wiki: warning: page gallery: image not in bundle: assets/missing0.svg") {
+		t.Errorf("first line = %q, want the first missing image named", got)
+	}
+	if want := "okf-wiki: warning: 2 more gallery items could not be honoured"; lines[len(lines)-1] != want {
+		t.Errorf("last line = %q, want %q", lines[len(lines)-1], want)
+	}
+}
+
+func TestReportGalleryWarningsSingular(t *testing.T) {
+	dir := t.TempDir()
+	must := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	must("index.md", "---\ntitle: Home\n---\n# Home\n")
+	var gallery []string
+	gallery = append(gallery, "```gallery")
+	for i := 0; i < galleryWarningShown+1; i++ {
+		gallery = append(gallery, fmt.Sprintf("![Missing %d](assets/missing%d.svg)", i, i))
+	}
+	gallery = append(gallery, "```")
+	must("gallery.md", "---\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
+
+	r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	reportGalleryWarnings(&out, r)
+
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if len(lines) != galleryWarningShown+1 {
+		t.Fatalf("report has %d lines, want %d:\n%s", len(lines), galleryWarningShown+1, out.String())
+	}
+	if want := "okf-wiki: warning: 1 more gallery item could not be honoured"; lines[len(lines)-1] != want {
+		t.Errorf("last line = %q, want %q", lines[len(lines)-1], want)
+	}
+}

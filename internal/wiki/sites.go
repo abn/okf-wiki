@@ -360,6 +360,7 @@ func (r *Renderer) renderSite(root string, n *siteNode, trail []treeCrumb) (int,
 		return 0, nil
 	}
 	r.titleWarnings = append(r.titleWarnings, sub.TitleWarnings()...)
+	r.galleryWarnings = append(r.galleryWarnings, sub.GalleryWarnings()...)
 	// The wiki rendered, so its pages and entries merge into the tree's
 	// aggregate index, labelled with the wiki they came from. renderSites
 	// visits the wikis in sorted rel order, and this preserves that order. A

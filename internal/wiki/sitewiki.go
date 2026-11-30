@@ -37,8 +37,11 @@ type Section struct {
 
 // Page is one rendered document.
 type Page struct {
-	Section string
-	Slug    string // relative path without extension, e.g. hosts/example
+	// hasGallery is set while the page is walked, so the template can load the
+	// gallery client only on pages that carry one.
+	hasGallery bool
+	Section    string
+	Slug       string // relative path without extension, e.g. hosts/example
 	// Synthetic is set on a page the renderer builds itself, such as a tag
 	// listing. It has no Markdown source in the bundle, so it offers nothing to
 	// download.
@@ -96,6 +99,9 @@ type Renderer struct {
 	// titleWarnings holds the pages whose title cannot work as a name. A tree
 	// gathers one list from its wikis as they render.
 	titleWarnings []TitleWarning
+	// galleryWarnings holds the gallery items a render could not honour
+	// exactly. Like titleWarnings, a tree gathers one list from its wikis.
+	galleryWarnings []GalleryWarning
 	// nested marks a renderer for one wiki inside a multi-site tree. It shares
 	// the tree's theme, and it does not write the root redirect, which would
 	// otherwise point the whole tree at whichever wiki rendered last.
@@ -704,13 +710,26 @@ func (r *Renderer) parsePage(section, slug, file string) (Page, error) {
 		case *ast.Blockquote:
 			detectAlert(nn, src)
 		case *ast.FencedCodeBlock:
-			if string(nn.Language(src)) != chartLang {
+			lang := string(nn.Language(src))
+			if lang != chartLang && lang != galleryLang {
 				break
 			}
 			var spec bytes.Buffer
 			for i := 0; i < nn.Lines().Len(); i++ {
 				line := nn.Lines().At(i)
 				spec.Write(line.Value(src))
+			}
+			if lang == galleryLang {
+				// A gallery carries its own warning list rather than failing
+				// the render: a bad line or a missing asset is reported and
+				// the page still renders, the same as an ordinary dangling
+				// prose image.
+				html := r.galleryHTML(p.Slug, spec.String())
+				if html != "" {
+					p.hasGallery = true
+				}
+				nn.SetAttributeString(galleryAttr, []byte(html))
+				break
 			}
 			html, err := prepareChart(spec.Bytes(), file, r.cfg.Content)
 			if err != nil {

@@ -13,6 +13,7 @@
     "search.js": { "mode": "replace" },
     "graph.js": { "mode": "replace" },
     "diagrams.js": { "mode": "replace" },
-    "charts.js": { "mode": "replace" }
+    "charts.js": { "mode": "replace" },
+    "gallery.js": { "mode": "replace" }
   }
 }

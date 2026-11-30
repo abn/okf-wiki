@@ -685,6 +685,8 @@
 
   /* ------------------------------------------------------------- lightbox */
   var lb = null;
+  var lbGallery = null;
+  var lbLoadToken = 0;
   var state = null;
   var nat = { w: 1, h: 1 };
   var prevOverflow = null;
@@ -699,6 +701,8 @@
   }
   function pinchDistance(a, b) { return Math.hypot(a.x - b.x, a.y - b.y); }
   function pinchMidpoint(a, b) { return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; }
+
+  var natKnown = false;
 
   function lbApply() {
     if (!state || !lb) return;
@@ -719,6 +723,7 @@
   }
   function lbFit() {
     if (!lb) return;
+    if (!natKnown) return;
     var sw = lb.stage.clientWidth || window.innerWidth;
     var sh = lb.stage.clientHeight || (window.innerHeight - 68);
     var cw = nat.w || 1, ch = nat.h || 1;
@@ -738,7 +743,7 @@
     el.className = 'wiki-lbx';
     el.setAttribute('role', 'dialog');
     el.setAttribute('aria-modal', 'true');
-    el.setAttribute('aria-label', 'Diagram viewer');
+    el.setAttribute('aria-label', 'Image viewer');
     el.innerHTML =
       '<div class="wiki-lbx-bar">' +
         '<div class="wiki-lbx-id"><span class="wiki-lbx-pill">Diagram</span><span class="wiki-lbx-title"></span></div>' +
@@ -752,6 +757,14 @@
       '<div class="wiki-lbx-stage"><div class="wiki-lbx-content"></div><div class="wiki-lbx-hint"></div></div>';
     document.body.appendChild(el);
 
+    var rail = document.createElement('div');
+    rail.className = 'wiki-lbx-rail';
+    rail.setAttribute('role', 'group');
+    rail.setAttribute('aria-hidden', 'true');
+    rail.setAttribute('aria-label', 'Gallery');
+    rail.style.display = 'none';
+    el.querySelector('.wiki-lbx-stage').parentNode.appendChild(rail);
+
     var stage = el.querySelector('.wiki-lbx-stage');
     lb = {
       el: el, stage: stage,
@@ -759,7 +772,8 @@
       title: el.querySelector('.wiki-lbx-title'),
       pill: el.querySelector('.wiki-lbx-pill'),
       pct: el.querySelector('[data-act="fit"]'),
-      hint: el.querySelector('.wiki-lbx-hint')
+      hint: el.querySelector('.wiki-lbx-hint'),
+      rail: rail
     };
 
     el.querySelector('[data-act="out"]').onclick = function () { lbZoom(0.8); };
@@ -827,6 +841,8 @@
     document.addEventListener('keydown', function (e) {
       if (!lb || !lb.el.classList.contains('is-open')) return;
       if (e.key === 'Escape') closeLightbox();
+      else if (e.key === 'ArrowLeft' && lbGallery) { gotoViewerIndex(lbGallery.index - 1); e.preventDefault(); }
+      else if (e.key === 'ArrowRight' && lbGallery) { gotoViewerIndex(lbGallery.index + 1); e.preventDefault(); }
       else if (e.key === '+' || e.key === '=') lbZoom(1.25);
       else if (e.key === '-' || e.key === '_') lbZoom(0.8);
       else if (e.key === '0') lbFit();
@@ -863,40 +879,209 @@
     return (h1 && headingLabel(h1)) || 'Diagram';
   }
 
-  function openImageLightbox(img) {
-    if (!img) return;
-    var src = img.currentSrc || img.getAttribute('src') || img.src;
+  // showViewerImage stages one item. The pan/zoom machinery is the diagram
+  // viewer's, so the reset and refit live here. A size the page already holds
+  // sizes the clone right away; otherwise the clone lays out at natural size
+  // and onload fixes it once the image decodes.
+  function showViewerImage(item) {
+    var src = item.src || (item.img && (item.img.currentSrc || item.img.getAttribute('src') || item.img.src)) || '';
     if (!src) return;
+    var w = (item.img && (item.img.naturalWidth || item.img.width)) || 0;
+    var h = (item.img && (item.img.naturalHeight || item.img.height)) || 0;
+    var known = w > 0 && h > 0;
+    natKnown = known;
+    if (known) {
+      nat = { w: w, h: h };
+    } else {
+      nat = { w: 0, h: 0 };
+    }
+    state = null;
+
+    var clone = new Image();
+    clone.alt = item.alt || '';
+    clone.style.maxWidth = 'none';
+    clone.style.display = 'block';
+    if (known) {
+      clone.style.width = w + 'px';
+      clone.style.height = h + 'px';
+    }
+    var loadToken = ++lbLoadToken;
+    clone.onload = function () {
+      if (loadToken !== lbLoadToken || clone.parentNode !== lb.content || clone.naturalWidth === 0) return;
+      nat = { w: clone.naturalWidth, h: clone.naturalHeight };
+      natKnown = true;
+      clone.style.width = nat.w + 'px';
+      clone.style.height = nat.h + 'px';
+      lbFit();
+    };
+    clone.onerror = function () {
+      if (loadToken !== lbLoadToken || clone.parentNode !== lb.content) return;
+      // The image failed to decode; the viewer stays open with the title and
+      // the controls, and the readout stays honest.
+      natKnown = false;
+      state = null;
+      if (lb.pct) lb.pct.textContent = '100%';
+    };
+    lb.content.style.transform = '';
+    lb.content.innerHTML = '';
+    lb.content.appendChild(clone);
+    clone.src = src;
+
+    if (lb.pill) lb.pill.textContent = 'Image';
+    var title = item.caption || item.alt || '';
+    lb.title.textContent = title.trim() ? title.trim() : 'Image';
+
+    if (lbGallery) {
+      // The rail is the hint; it says what the reader can do with the gallery.
+      lb.hint.style.display = 'none';
+    } else {
+      lb.hint.style.display = '';
+      var touch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
+      lb.hint.textContent = touch
+        ? 'pinch to zoom \u00b7 drag to pan \u00b7 close to exit'
+        : 'scroll to zoom \u00b7 drag to pan \u00b7 double-click to toggle \u00b7 esc to close';
+    }
+
+    if (known) {
+      requestAnimationFrame(function () { requestAnimationFrame(lbFit); });
+    } else {
+      // Leave the clone at natural size with a scale-1 state, so zoom and
+      // pan are live while it decodes; the real fit lands on onload.
+      state = { scale: 1, tx: 0, ty: 0, fit: 1 };
+      lbApply();
+      if (lb.pct) lb.pct.textContent = '100%';
+    }
+  }
+
+  // buildViewerRail creates the bottom rail once per gallery open: prev, one
+  // dot per image, next and a counter. Buttons persist so keyboard focus in
+  // the rail is not thrown away on navigation.
+  function buildViewerRail() {
+    var rail = lb.rail;
+    if (!rail) return;
+    rail.innerHTML = '';
+    rail.style.display = 'flex';
+    rail.setAttribute('aria-hidden', 'false');
+
+    var prev = document.createElement('button');
+    prev.type = 'button';
+    prev.className = 'wiki-lbx-btn wiki-lbx-rail-btn';
+    prev.setAttribute('aria-label', 'Previous image');
+    prev.innerHTML = '&#8249;';
+    prev.addEventListener('click', function () { gotoViewerIndex(lbGallery.index - 1); });
+
+    var dots = document.createElement('div');
+    dots.className = 'wiki-lbx-dots';
+    dots.setAttribute('role', 'group');
+    dots.setAttribute('aria-label', 'Gallery images');
+    lbGallery.images.forEach(function (it, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'wiki-lbx-dot';
+      b.setAttribute('aria-label', 'Go to image ' + (i + 1) + ' of ' + lbGallery.images.length);
+      b.addEventListener('click', function () { gotoViewerIndex(i); });
+      dots.appendChild(b);
+    });
+
+    var next = document.createElement('button');
+    next.type = 'button';
+    next.className = 'wiki-lbx-btn wiki-lbx-rail-btn';
+    next.setAttribute('aria-label', 'Next image');
+    next.innerHTML = '&#8250;';
+    next.addEventListener('click', function () { gotoViewerIndex(lbGallery.index + 1); });
+
+    var counter = document.createElement('span');
+    counter.className = 'wiki-lbx-counter';
+    counter.setAttribute('aria-hidden', 'true');
+
+    rail.appendChild(prev);
+    rail.appendChild(dots);
+    rail.appendChild(next);
+    rail.appendChild(counter);
+    updateViewerRail();
+  }
+
+  // updateViewerRail refreshes the current dot and the counter in place.
+  function updateViewerRail() {
+    if (!lb || !lb.rail || !lbGallery) return;
+    var idx = lbGallery.index;
+    var dots = lb.rail.querySelectorAll('.wiki-lbx-dot');
+    for (var i = 0; i < dots.length; i++) {
+      if (i === idx) dots[i].setAttribute('aria-current', 'true');
+      else dots[i].removeAttribute('aria-current');
+    }
+    var counter = lb.rail.querySelector('.wiki-lbx-counter');
+    if (counter) counter.textContent = (idx + 1) + ' / ' + lbGallery.images.length;
+  }
+
+  function hideViewerRail() {
+    if (!lb) return;
+    if (lb.rail) {
+      lb.rail.style.display = 'none';
+      lb.rail.setAttribute('aria-hidden', 'true');
+      lb.rail.innerHTML = '';
+    }
+    lb.hint.style.display = '';
+    lbGallery = null;
+  }
+
+  function gotoViewerIndex(i) {
+    if (!lbGallery) return;
+    lbGallery.index = (i + lbGallery.images.length) % lbGallery.images.length;
+    showViewerImage(lbGallery.images[lbGallery.index]);
+    updateViewerRail();
+  }
+
+  // openImageLightbox stages the image on the page surface rather than on a
+  // diagram ground, and, with a gallery, opens the full sequence underneath
+  // the same pan/zoom machinery. A one-item gallery is the single-image case.
+  function openImageLightbox(img, gallery) {
+    if (!img) return;
+    // gallery may be undefined (a prose image), one flat item, or the full
+    // gallery context. Clamp the index once, here, before anything reads it.
+    var images = gallery && gallery.images ? gallery.images : null;
+    var gi = (gallery && typeof gallery.index === 'number' && isFinite(gallery.index)) ? Math.trunc(gallery.index) : 0;
+    if (gi < 0 || gi >= (images ? images.length : 0)) gi = 0;
+    var src = (images && images.length > 0)
+      ? (images[gi].src || (img && (img.currentSrc || img.getAttribute('src') || img.src)) || '')
+      : (img.currentSrc || img.getAttribute('src') || img.src);
+    if (!src) return;
+    if (images && images.length > 1) {
+      lbGallery = { images: images, index: gi };
+    } else {
+      lbGallery = null;
+    }
+    var item;
+    if (lbGallery) {
+      var it = lbGallery.images[lbGallery.index];
+      item = {
+        img: img,
+        src: it.src || src,
+        alt: it.alt || (img && img.alt) || '',
+        caption: it.caption || ''
+      };
+    } else {
+      // A flat { caption, alt } or a one-image images array, or nothing at all.
+      var flatCaption = (gallery && gallery.caption) || (images && images[0] && images[0].caption) || '';
+      var flatAlt = (gallery && gallery.alt) || (images && images[0] && images[0].alt) || '';
+      item = {
+        img: img,
+        src: src,
+        alt: flatAlt || (img && img.alt) || '',
+        caption: flatCaption
+      };
+    }
     buildLightbox();
     if (!lb) return;
+    lb.el.setAttribute('aria-label', 'Image viewer');
 
     // Keep the diagram viewer's pan/zoom machinery, but present the image
     // on the page surface rather than on a diagram ground.
     lb.stage.style.background = 'var(--color-surface)';
 
-    var w = img.naturalWidth || img.width || 1;
-    var h = img.naturalHeight || img.height || 1;
-    nat = { w: w, h: h };
-
-    var clone = new Image();
-    clone.src = src;
-    clone.alt = img.alt || '';
-    // Images decode asynchronously; size the stage entry off the natural
-    // dimensions the page already holds, not the clone's, so the viewer opens
-    // on the first frame.
-    clone.style.width = w + 'px';
-    clone.style.height = h + 'px';
-    clone.style.maxWidth = 'none';
-    clone.style.display = 'block';
-    lb.content.innerHTML = '';
-    lb.content.appendChild(clone);
-
-    if (lb.pill) lb.pill.textContent = 'Image';
-    lb.title.textContent = (img.alt && img.alt.trim()) ? img.alt.trim() : 'Image';
-    var touch = window.matchMedia && window.matchMedia('(pointer:coarse)').matches;
-    lb.hint.textContent = touch
-      ? 'pinch to zoom \u00b7 drag to pan \u00b7 close to exit'
-      : 'scroll to zoom \u00b7 drag to pan \u00b7 double-click to toggle \u00b7 esc to close';
+    showViewerImage(item);
+    if (lbGallery) buildViewerRail();
+    else hideViewerRail();
 
     lb.el.classList.add('is-open');
     if (prevOverflow == null) prevOverflow = document.body.style.overflow;
@@ -904,16 +1089,22 @@
     prevFocus = document.activeElement;
     var closeBtn = lb.el.querySelector('[data-act="close"]');
     if (closeBtn) { try { closeBtn.focus({ preventScroll: true }); } catch (e) {} }
-    requestAnimationFrame(function () { requestAnimationFrame(lbFit); });
   }
+
+  // Wire the global for gallery.js, which is the only other owner of gallery
+  // images. Diagram and prose images go through the click handlers below.
+  window.wikiOpenImage = openImageLightbox;
 
   function openLightbox(pre) {
     var svg = pre && pre.querySelector('svg');
     if (!svg) return;
+    lbGallery = null;
     buildLightbox();
     if (!lb) return;
 
     lb.stage.style.background = diagramPalette(isDark()).ground;
+    lb.hint.style.display = '';
+    lb.el.setAttribute('aria-label', 'Diagram viewer');
 
     if (lb.pill) lb.pill.textContent = 'Diagram';
 
@@ -922,12 +1113,15 @@
     if (vb) { var p = vb.split(/[ ,]+/).map(Number); w = p[2]; h = p[3]; }
     if (!w || !h) { var r = svg.getBoundingClientRect(); w = r.width; h = r.height; }
     nat = { w: w, h: h };
+    natKnown = w > 0 && h > 0;
+    state = null;
 
     var clone = svg.cloneNode(true);
     clone.style.width = w + 'px';
     clone.style.height = h + 'px';
     clone.style.maxWidth = 'none';
     clone.style.display = 'block';
+    lb.content.style.transform = '';
     lb.content.innerHTML = '';
     lb.content.appendChild(clone);
 
@@ -953,7 +1147,15 @@
     pinch = null;
     document.body.style.overflow = prevOverflow || '';
     prevOverflow = null;
+    // Restore focus before hiding the rail: aria-hidden must not land on an
+    // ancestor of the focused element.
     if (prevFocus && prevFocus.focus) { try { prevFocus.focus(); } catch (e) {} }
+    hideViewerRail();
+    // The viewer was closed; if focus is still inside it, take it out of the
+    // now-hidden dialog.
+    if (lb.el.contains(document.activeElement)) {
+      try { document.activeElement.blur(); } catch (e) {}
+    }
   }
 
   function initLightbox() {
@@ -964,6 +1166,9 @@
     // keyboard pathway alongside the click one. Diagram frames are made
     // reachable the same way through the expand button, not the svg.
    Array.from(document.querySelectorAll('.prose img')).forEach(function (img) {
+      // Gallery images are owned by gallery.js; it wires the viewer and the
+      // carousel, so the prose-image path must leave them alone.
+      if (img.closest('.wiki-gallery')) return;
       img.setAttribute('tabindex', '0');
       img.setAttribute('role', 'button');
       img.setAttribute('aria-label', (img.alt && img.alt.trim()) ? img.alt.trim() : 'Expand image');
@@ -972,7 +1177,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       var active = document.activeElement;
-      if (!(active instanceof Element) || !active.matches('.prose img')) return;
+      if (!(active instanceof Element) || !active.matches('.prose img') || active.closest('.wiki-gallery')) return;
       openImageLightbox(active);
       e.preventDefault();
     });
@@ -985,8 +1190,9 @@
       if (pre) { openLightbox(pre); return; }
       var img = target.closest('img');
       // Only content images get the viewer; the brand mark and the wiki's own
-      // chrome are meant to do their own job.
-      if (img && img.closest('.prose')) { openImageLightbox(img); e.preventDefault(); }
+      // chrome are meant to do their own job, and gallery images are owned by
+      // gallery.js.
+      if (img && img.closest('.prose') && !img.closest('.wiki-gallery')) { openImageLightbox(img); e.preventDefault(); }
     });
   }
 

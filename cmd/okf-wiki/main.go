@@ -221,12 +221,14 @@ func reRender(cfg wiki.Config) error {
 		_, err := r.RenderSites(cfg.Out)
 		reportSkipped(r)
 		reportTitleWarnings(os.Stderr, r)
+		reportGalleryWarnings(os.Stderr, r)
 		return err
 	}
 	if err := r.RenderAll(cfg.Out); err != nil {
 		return err
 	}
 	reportTitleWarnings(os.Stderr, r)
+	reportGalleryWarnings(os.Stderr, r)
 	return nil
 }
 
@@ -243,6 +245,30 @@ func reportSkipped(r *wiki.Renderer) {
 // rest. A bundle can carry a thousand of them, and the point is the pattern,
 // not a list.
 const titleWarningShown = 10
+
+// galleryWarningShown is how many gallery items a render names before it
+// counts the rest. A bundle can carry a thousand galleries, and the point is
+// the pattern, not a list.
+const galleryWarningShown = 10
+
+// reportGalleryWarnings names the gallery items a render could not honour, the
+// same way title warnings are named. It writes to stderr and leaves the exit
+// status alone: the render succeeded, and the fix belongs to the bundle.
+func reportGalleryWarnings(w io.Writer, r *wiki.Renderer) {
+	warnings := r.GalleryWarnings()
+	for i, warning := range warnings {
+		if i == galleryWarningShown {
+			remaining := len(warnings) - galleryWarningShown
+			if remaining == 1 {
+				fmt.Fprintln(w, "okf-wiki: warning: 1 more gallery item could not be honoured")
+			} else {
+				fmt.Fprintf(w, "okf-wiki: warning: %d more gallery items could not be honoured\n", remaining)
+			}
+			return
+		}
+		fmt.Fprintf(w, "okf-wiki: warning: page %s: %s\n", warning.Page, warning.Detail)
+	}
+}
 
 // reportTitleWarnings names the pages whose title cannot work as a name. It
 // writes to stderr and leaves the exit status alone: the render succeeded, and
@@ -331,6 +357,7 @@ func doRender(cfg *wiki.Config) error {
 		fmt.Printf("okf-wiki: theme %s %s (%s), base %s\n", theme.Name, theme.Version, theme.Source, cfg.Base)
 		reportSkipped(r)
 		reportTitleWarnings(os.Stderr, r)
+		reportGalleryWarnings(os.Stderr, r)
 		return nil
 	}
 	if err := r.RenderAll(cfg.Out); err != nil {
@@ -343,6 +370,7 @@ func doRender(cfg *wiki.Config) error {
 	fmt.Printf("okf-wiki: rendered %d pages from %s -> %s\n", total, cfg.Content, site)
 	fmt.Printf("okf-wiki: theme %s %s (%s), base %s\n", theme.Name, theme.Version, theme.Source, cfg.Base)
 	reportTitleWarnings(os.Stderr, r)
+	reportGalleryWarnings(os.Stderr, r)
 	return nil
 }
 
