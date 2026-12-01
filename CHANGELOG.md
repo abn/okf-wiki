@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/abn/okf-wiki/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+
+### Features
+
+* **gallery:** render an image gallery in markdown ([1e566c6](https://github.com/abn/okf-wiki/commit/1e566c6bc5dca5b3846905266d3b7ab272a969ed))
+
 ## [1.3.0](https://github.com/abn/okf-wiki/compare/v1.2.0...v1.3.0) (2026-11-21)
 
 
