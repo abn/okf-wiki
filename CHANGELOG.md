@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.1](https://github.com/abn/okf-wiki/compare/v1.4.0...v1.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **diagrams:** pin the CDN fallback to the vendored mermaid versions ([4701b87](https://github.com/abn/okf-wiki/commit/4701b877ad3bdd6bf2ce496a66c26dcd0894abaf))
+
 ## [1.4.0](https://github.com/abn/okf-wiki/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 
