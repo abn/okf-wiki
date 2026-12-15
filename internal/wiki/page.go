@@ -9,6 +9,7 @@ import (
 	"path"
 	"sort"
 	"strings"
+	"time"
 	"unicode/utf8"
 )
 
@@ -457,7 +458,7 @@ func (r *Renderer) RenderPage(p Page) (string, error) {
 	// download; a real one points at the source the render copied beside it.
 	markdown := ""
 	if !p.Synthetic {
-		markdown = base + p.Slug + ".md"
+		markdown = base + encodeURIPath(p.Slug) + ".md"
 	}
 	data := shellData{
 		Title:          title,
@@ -558,12 +559,12 @@ func (r *Renderer) quickLinksJSON() string {
 		rootHref := ""
 		for _, p := range s.Pages {
 			if (s.ID == "" && p.Slug == "index") || (s.ID != "" && p.Slug == s.ID+"/index") {
-				rootHref = base + p.Slug + ".html"
+				rootHref = base + encodeURIPath(p.Slug) + ".html"
 				break
 			}
 		}
 		if rootHref == "" {
-			rootHref = base + s.Pages[0].Slug + ".html"
+			rootHref = base + encodeURIPath(s.Pages[0].Slug) + ".html"
 		}
 		add(s.Title, rootHref)
 		if len(links) >= 6 {
@@ -624,7 +625,7 @@ func (r *Renderer) pageNeighbors(section, slug string) (prev, next *PageLink) {
 		if title == "" {
 			title = p.Slug
 		}
-		return &PageLink{Title: title, URL: r.urlBase() + p.Slug + ".html"}
+		return &PageLink{Title: title, URL: r.urlBase() + encodeURIPath(p.Slug) + ".html"}
 	}
 	for _, s := range r.sections {
 		if s.ID != section {
@@ -674,11 +675,12 @@ func (r *Renderer) prevNextHTML(p Page) string {
 }
 
 // buildMeta renders the row under the title: the type chip, a log entry's
-// date, the tag chips, and the page's own download link. The type stays a
-// span, since it names the page rather than pointing anywhere. Each tag links to its tag page, which lists
-// every page carrying it. A tag with no URL form stays a span, so it never
-// points at a page that was never written. A page with neither chips nor a
-// source still renders no row.
+// date, tag chips, lifecycle and trust chips, a superseded link and the page's
+// own download link. The type stays a span, since it names the page rather than
+// pointing anywhere. Each tag links to its tag page, which lists every page
+// carrying it. A tag with no URL form stays a span, so it never points at a
+// page that was never written. A page with neither chips nor a source still
+// renders no row.
 func (r *Renderer) buildMeta(p Page, markdown string) string {
 	var chips []string
 	if p.Type != "" {
@@ -700,6 +702,45 @@ func (r *Renderer) buildMeta(p Page, markdown string) string {
 			continue
 		}
 		chips = append(chips, tagLink(r.urlBase(), slug, name))
+	}
+	if p.Status != "" && p.Status != "stable" {
+		label := p.Status
+		switch p.Status {
+		case "deprecated":
+			label = "Deprecated"
+		case "draft":
+			label = "Draft"
+		}
+		chips = append(chips, fmt.Sprintf(`<span class="chip">%s</span>`, template.HTMLEscapeString(label)))
+	}
+	switch staleStatus(p.StaleAfter, time.Now().UTC()) {
+	case staleExpired:
+		chips = append(chips, `<span class="chip">Stale</span>`)
+	case staleMalformed:
+		chips = append(chips, fmt.Sprintf(`<span class="chip" title="stale_after: %s">Malformed stale_after</span>`,
+			template.HTMLEscapeString(p.StaleAfter)))
+	}
+	if p.TrustTier == trustHuman {
+		chips = append(chips, `<span class="chip">Human-reviewed</span>`)
+	} else if p.TrustTier == trustMachine {
+		chips = append(chips, `<span class="chip">Machine-confirmed</span>`)
+	}
+	if p.SupersededBy != "" {
+		if slug, ok := r.resolveConceptSlug(p.Slug, p.SupersededBy); ok {
+			title := slug
+			if target, found := r.findPageBySlug(slug); found {
+				title = pageTitle(target)
+			}
+			href := r.urlBase() + strings.TrimSuffix(encodeURIPath(slug), ".md") + ".html"
+			chips = append(chips, fmt.Sprintf(`<a class="chip" href="%s">Superseded by %s</a>`,
+				template.HTMLEscapeString(href), template.HTMLEscapeString(title)))
+		} else {
+			chips = append(chips, fmt.Sprintf(`<span class="chip">Superseded by %s</span>`,
+				template.HTMLEscapeString(p.SupersededBy)))
+		}
+	}
+	if strings.EqualFold(strings.TrimSpace(p.Type), "Attested Computation") && !p.Contract.Attestable() {
+		chips = append(chips, `<span class="chip">Not attestable</span>`)
 	}
 	if len(chips) == 0 && markdown == "" {
 		return ""
@@ -759,7 +800,7 @@ func (r *Renderer) sidebarHTML(activeSection, activeSlug string) string {
 		secActive := ""
 		secCurrent := ""
 		if rootPage != nil {
-			secHref = base + rootPage.Slug + ".html"
+			secHref = base + encodeURIPath(rootPage.Slug) + ".html"
 			if rootPage.Slug == activeSlug {
 				secActive = " active"
 				secCurrent = ariaCurrentMark
@@ -898,7 +939,7 @@ func (r *Renderer) writeSidebarItem(b *strings.Builder, base string, page Page, 
 		title = page.Slug
 	}
 	title = sidebarLabel(title, prefix)
-	fmt.Fprintf(b, `<li%s><a href="%s%s.html"%s>%s</a></li>`, active, base, page.Slug, cur, template.HTMLEscapeString(title))
+	fmt.Fprintf(b, `<li%s><a href="%s%s.html"%s>%s</a></li>`, active, base, encodeURIPath(page.Slug), cur, template.HTMLEscapeString(title))
 }
 
 // writeSidebarGroup writes a sub-directory of a section as its own list item: a
@@ -915,7 +956,7 @@ func (r *Renderer) writeSidebarGroup(b *strings.Builder, base string, g sidebarG
 	prefix := label
 	href := ""
 	if g.root != nil {
-		href = base + g.root.Slug + ".html"
+		href = base + encodeURIPath(g.root.Slug) + ".html"
 		if g.root.Title != "" {
 			label = g.root.Title
 			prefix = g.root.Title

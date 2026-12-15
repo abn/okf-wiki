@@ -77,7 +77,7 @@ Install it.
 		t.Fatal(err)
 	}
 	for _, want := range []string{
-		"# Wiki",
+		"# Home",
 		"Machine-readable page list: [pages.json](pages.json).",
 		"- [Home](/wiki/index.md): Start here.",
 	} {
@@ -321,6 +321,7 @@ func TestAgentTreeLLMSRoutesToEachWiki(t *testing.T) {
 	llms := agentTreeLLMS("Tree", "All the wikis.", []agentSiteLink{
 		{Rel: "alpha", Title: "Alpha", Description: "The alpha wiki.", Pages: 1},
 		{Rel: "my group/beta", Title: "Beta", Pages: 3},
+		{Rel: "odd%20name#q", Title: "Odd", Pages: 2},
 	})
 	for _, want := range []string{
 		"# Tree",
@@ -328,6 +329,7 @@ func TestAgentTreeLLMSRoutesToEachWiki(t *testing.T) {
 		"## Wikis",
 		"- [Alpha](alpha/llms.txt): The alpha wiki. (1 page)",
 		"- [Beta](my%20group/beta/llms.txt): 3 pages",
+		"- [Odd](odd%2520name%23q/llms.txt): 2 pages",
 	} {
 		if !strings.Contains(llms, want) {
 			t.Errorf("tree llms.txt is missing %q:\n%s", want, llms)

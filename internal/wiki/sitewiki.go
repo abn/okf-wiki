@@ -69,6 +69,12 @@ type Page struct {
 	Date         string
 	Sources      []Source
 	GeneratedAt  string
+	GeneratedBy  string
+	Verified     []Verification
+	TrustTier    string
+	Resource     string
+	SupersededBy string
+	Contract     ComputationContract
 	Body         string // rendered HTML, H1 still present; RenderPage strips it
 	TOC          []TOCEntry
 	searchChunks []rawSearchChunk
@@ -106,6 +112,13 @@ type Renderer struct {
 	// galleryWarnings holds the gallery items a render could not honour
 	// exactly. Like titleWarnings, a tree gathers one list from its wikis.
 	galleryWarnings []GalleryWarning
+	// frontmatterWarnings holds entries and fields ignored because they have an
+	// invalid shape or lack a required key.
+	frontmatterWarnings []FrontmatterWarning
+	okfVersion          string
+	bundleLicense       string
+	rootFallback        bool
+	fileSet             map[string]bool
 	// nested marks a renderer for one wiki inside a multi-site tree. It shares
 	// the tree's theme, and it does not write the root redirect, which would
 	// otherwise point the whole tree at whichever wiki rendered last.
@@ -248,7 +261,7 @@ func New(cfg Config) (*Renderer, error) {
 }
 
 // Version returns the OKF specification version, not the binary's own version.
-func (r *Renderer) Version() string { return "OKF v0.2" }
+func (r *Renderer) Version() string { return okfVersionLabel }
 
 // GeneratedAt returns the render date, formatted 2006-01-02 in UTC.
 func (r *Renderer) GeneratedAt() string { return r.generatedAt }
@@ -427,7 +440,7 @@ func (r *Renderer) renderInto(out, site string) error {
 	}
 	pages := r.agentPagesAt(r.agentURLBase())
 	r.crossEdges, r.crossBroken = r.crossWikiLinks(r.treeWikis)
-	if err := writeAgentFiles(site, title, r.siteDescription, r.generatedAt, pages); err != nil {
+	if err := r.writeAgentFiles(site, title, r.siteDescription, r.generatedAt, pages); err != nil {
 		return err
 	}
 	if err := writeAgentChanges(site, r.previousPages, pages, r.generatedAt); err != nil {
@@ -523,6 +536,32 @@ func writeJSData(dir, name, global string, data []byte) error {
 // top-level section for the root Markdown files. It is one level deep, so a
 // page in a nested directory is dropped without a word.
 func (r *Renderer) load(root string) error {
+	_, files, err := bundleFiles(root)
+	if err != nil {
+		return err
+	}
+	r.fileSet = make(map[string]bool, len(files))
+	for _, rel := range files {
+		r.fileSet[rel] = true
+	}
+	if r.fileExists("index.md") {
+		if raw, err := os.ReadFile(filepath.Join(root, "index.md")); err == nil {
+			fm, _ := splitFrontmatter(raw)
+			r.okfVersion = strings.TrimSpace(fm.OKFVersion)
+			r.bundleLicense = strings.TrimSpace(fm.License)
+			r.rootFallback = allowsRootFallback(r.okfVersion)
+			if r.siteTitle == "" {
+				r.siteTitle = strings.TrimSpace(fm.Title)
+			}
+			if r.siteDescription == "" {
+				r.siteDescription = strings.TrimSpace(fm.Description)
+			}
+		} else {
+			r.rootFallback = allowsRootFallback("")
+		}
+	} else {
+		r.rootFallback = allowsRootFallback("")
+	}
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		return err
@@ -547,6 +586,9 @@ func (r *Renderer) load(root string) error {
 		if st, err := os.Stat(dir); err != nil || !st.IsDir() {
 			continue
 		}
+		if !insideRoot(root, dir) {
+			continue
+		}
 		sec, err := r.loadSection(dir, spec.ID, spec.Title)
 		if err != nil {
 			return err
@@ -561,15 +603,26 @@ func (r *Renderer) load(root string) error {
 
 func (r *Renderer) loadTopLevel(root, title string) error {
 	sec := Section{ID: "", Title: title}
-	files, _ := filepath.Glob(filepath.Join(root, "*.md"))
-	sort.Strings(files)
+	files, err := markdownFiles(root)
+	if err != nil {
+		return err
+	}
 	for _, f := range files {
-		base := strings.TrimSuffix(filepath.Base(f), ".md")
-		p, err := r.parsePage("", base, f)
+		rel, err := filepath.Rel(root, f)
 		if err != nil {
 			return err
 		}
-		sec.Pages = append(sec.Pages, p)
+		if strings.ContainsRune(filepath.ToSlash(rel), '/') {
+			continue
+		}
+		base := strings.TrimSuffix(filepath.Base(f), ".md")
+		p, keep, err := r.parsePage("", base, f)
+		if err != nil {
+			return err
+		}
+		if keep {
+			sec.Pages = append(sec.Pages, p)
+		}
 	}
 	if len(sec.Pages) > 0 {
 		sortSectionPages(sec.Pages, "index", func(a, b Page) bool {
@@ -598,11 +651,13 @@ func (r *Renderer) loadSection(dir, id, title string) (Section, error) {
 			return sec, err
 		}
 		slug := path.Join(id, filepath.ToSlash(strings.TrimSuffix(rel, ".md")))
-		p, err := r.parsePage(id, slug, f)
+		p, keep, err := r.parsePage(id, slug, f)
 		if err != nil {
 			return sec, err
 		}
-		sec.Pages = append(sec.Pages, p)
+		if keep {
+			sec.Pages = append(sec.Pages, p)
+		}
 	}
 	sortSectionPages(sec.Pages, id+"/index", func(a, b Page) bool {
 		if a.Title != b.Title {
@@ -657,46 +712,136 @@ func (o *pageOrder) UnmarshalYAML(n *yaml.Node) error {
 	return nil
 }
 
-// frontmatter holds the OKF v0.2 fields the renderer consumes. An unparsable
-// block is not an error: the page falls back to its first heading for a title.
+// frontmatter holds the OKF v0.3 fields the renderer consumes. An unparsable
+// block on a reserved page is not an error: it falls back to its first heading.
 type frontmatter struct {
-	Title       string    `yaml:"title"`
-	Nav         string    `yaml:"nav"`
-	Order       pageOrder `yaml:"order"`
-	Type        string    `yaml:"type"`
-	Description string    `yaml:"description"`
-	Status      string    `yaml:"status"`
-	Tags        []string  `yaml:"tags"`
-	StaleAfter  string    `yaml:"stale_after"`
-	Date        string    `yaml:"date"`
-	Sources     []Source  `yaml:"sources"`
-	Generated   struct {
-		By string `yaml:"by"`
-		At string `yaml:"at"`
-	} `yaml:"generated"`
+	Title          string                      `yaml:"title"`
+	Nav            string                      `yaml:"nav"`
+	Order          pageOrder                   `yaml:"order"`
+	Type           string                      `yaml:"type"`
+	Description    string                      `yaml:"description"`
+	Status         string                      `yaml:"status"`
+	Tags           stringList                  `yaml:"tags"`
+	Resource       string                      `yaml:"resource"`
+	StaleAfter     string                      `yaml:"stale_after"`
+	SupersededBy   string                      `yaml:"superseded_by"`
+	Date           string                      `yaml:"date"`
+	Sources        entryList[Source]           `yaml:"sources"`
+	Generated      mappingField[generatedInfo] `yaml:"generated"`
+	Verified       entryList[Verification]     `yaml:"verified"`
+	Runtime        string                      `yaml:"runtime"`
+	Parameters     entryList[Parameter]        `yaml:"parameters"`
+	Computation    string                      `yaml:"computation"`
+	Executor       mappingField[Executor]      `yaml:"executor"`
+	Attester       mappingField[Attester]      `yaml:"attester"`
+	OKFVersion     string                      `yaml:"okf_version"`
+	License        string                      `yaml:"license"`
+	hasFrontmatter bool
+	parseErr       error
 }
 
-func (r *Renderer) parsePage(section, slug, file string) (Page, error) {
+// isReservedMarkdown reports a filename with defined OKF meaning at any depth.
+func isReservedMarkdown(file string) bool {
+	base := filepath.Base(file)
+	return base == "index.md" || base == "log.md"
+}
+
+func (r *Renderer) parsePage(section, slug, file string) (Page, bool, error) {
 	data, err := os.ReadFile(file)
 	if err != nil {
-		return Page{}, err
+		return Page{}, false, err
 	}
 	fm, body := splitFrontmatter(data)
+	if !isReservedMarkdown(file) {
+		if !fm.hasFrontmatter || fm.parseErr != nil || strings.TrimSpace(fm.Type) == "" {
+			return Page{}, false, nil
+		}
+	}
+
+	if fm.Generated.Invalid {
+		r.recordFrontmatterWarning(slug, "generated is not a mapping and was ignored")
+	}
+	if fm.Executor.Invalid {
+		r.recordFrontmatterWarning(slug, "executor is not a mapping and was ignored")
+	}
+	if fm.Attester.Invalid {
+		r.recordFrontmatterWarning(slug, "attester is not a mapping and was ignored")
+	}
+	warnInvalid := func(name string, count int) {
+		if count == 1 {
+			r.recordFrontmatterWarning(slug, "1 "+name+" entry could not be read and was ignored")
+		} else if count > 1 {
+			r.recordFrontmatterWarning(slug, fmt.Sprintf("%d %s entries could not be read and were ignored", count, name))
+		}
+	}
+	warnInvalid("sources", fm.Sources.Invalid)
+	warnInvalid("verified", fm.Verified.Invalid)
+	warnInvalid("parameters", fm.Parameters.Invalid)
+
+	sources := make([]Source, 0, len(fm.Sources.Items))
+	for _, s := range fm.Sources.Items {
+		if strings.TrimSpace(s.Resource) == "" {
+			r.recordFrontmatterWarning(slug, "sources entry is missing the required resource key")
+			continue
+		}
+		sources = append(sources, s)
+	}
+	verified := make([]Verification, 0, len(fm.Verified.Items))
+	for _, v := range fm.Verified.Items {
+		by := strings.TrimSpace(v.By)
+		at := strings.TrimSpace(v.At)
+		if by == "" || at == "" {
+			r.recordFrontmatterWarning(slug, "verified entry is missing the required by or at key")
+			continue
+		}
+		if _, ok := parseOKFTime(at); !ok {
+			r.recordFrontmatterWarning(slug, "verified entry has an invalid at timestamp")
+			continue
+		}
+		verified = append(verified, Verification{By: by, At: at})
+	}
+	params := make([]Parameter, 0, len(fm.Parameters.Items))
+	for _, param := range fm.Parameters.Items {
+		if strings.TrimSpace(param.Name) == "" || strings.TrimSpace(param.Type) == "" {
+			r.recordFrontmatterWarning(slug, "parameters entry is missing the required name or type key")
+			continue
+		}
+		params = append(params, param)
+	}
+	contract := ComputationContract{
+		Runtime:     strings.TrimSpace(fm.Runtime),
+		Parameters:  params,
+		Computation: strings.TrimSpace(fm.Computation),
+	}
+	if fm.Executor.Set {
+		executor := fm.Executor.Value
+		contract.Executor = &executor
+	}
+	if fm.Attester.Set {
+		attester := fm.Attester.Value
+		contract.Attester = &attester
+	}
 
 	p := Page{
-		Section:     section,
-		Slug:        slug,
-		sourceHash:  contentHash(data),
-		Type:        fm.Type,
-		Description: fm.Description,
-		Status:      fm.Status,
-		Tags:        fm.Tags,
-		StaleAfter:  fm.StaleAfter,
-		Date:        fm.Date,
-		Sources:     fm.Sources,
-		GeneratedAt: fm.Generated.At,
-		Title:       fm.Title,
-		Nav:         fm.Nav,
+		Section:      section,
+		Slug:         slug,
+		sourceHash:   contentHash(data),
+		Type:         fm.Type,
+		Description:  fm.Description,
+		Status:       fm.Status,
+		Tags:         []string(fm.Tags),
+		Resource:     strings.TrimSpace(fm.Resource),
+		StaleAfter:   fm.StaleAfter,
+		SupersededBy: strings.TrimSpace(fm.SupersededBy),
+		Date:         fm.Date,
+		Sources:      sources,
+		GeneratedAt:  fm.Generated.Value.At,
+		GeneratedBy:  fm.Generated.Value.By,
+		Verified:     verified,
+		TrustTier:    trustTier(fm.Generated.Value.At, verified),
+		Contract:     contract,
+		Title:        fm.Title,
+		Nav:          fm.Nav,
 	}
 	if fm.Order.Set {
 		p.Order = fm.Order.Value
@@ -811,7 +956,7 @@ func (r *Renderer) parsePage(section, slug, file string) (Page, error) {
 		return ast.WalkContinue, nil
 	})
 	if walkErr != nil {
-		return Page{}, walkErr
+		return Page{}, false, walkErr
 	}
 
 	if p.Title == "" {
@@ -827,10 +972,10 @@ func (r *Renderer) parsePage(section, slug, file string) (Page, error) {
 
 	var buf bytes.Buffer
 	if err := r.md.Renderer().Render(&buf, src, doc); err != nil {
-		return Page{}, err
+		return Page{}, false, err
 	}
 	p.Body = buf.String()
-	return p, nil
+	return p, true, nil
 }
 
 func splitFrontmatter(data []byte) (frontmatter, []byte) {
@@ -868,7 +1013,8 @@ func splitFrontmatter(data []byte) (frontmatter, []byte) {
 	if best == -1 {
 		return fm, data
 	}
-	_ = yaml.Unmarshal(rest[:best], &fm)
+	fm.hasFrontmatter = true
+	fm.parseErr = yaml.Unmarshal(rest[:best], &fm)
 	return fm, rest[best+len(marker):]
 }
 
@@ -888,6 +1034,7 @@ func (r *Renderer) crossWikiTarget(fromSlug, href string) (string, bool) {
 	}
 	target, _, _ := strings.Cut(href, "#")
 	target, _, _ = strings.Cut(target, "?")
+	target = decodePathTarget(target)
 	if target == "" || !strings.HasSuffix(target, ".md") {
 		return "", false
 	}
@@ -915,14 +1062,27 @@ func (r *Renderer) linkPath(fromSlug, href string) string {
 		strings.HasPrefix(href, "mailto:") || strings.HasPrefix(href, "tel:") {
 		return href
 	}
-	parts := strings.SplitN(href, "#", 2)
-	target := parts[0]
-	frag := ""
-	if len(parts) == 2 {
-		frag = "#" + parts[1]
+	basePart, frag := href, ""
+	if i := strings.IndexByte(href, '#'); i >= 0 {
+		basePart, frag = href[:i], href[i:]
 	}
+	pathPart, query := basePart, ""
+	if i := strings.IndexByte(basePart, '?'); i >= 0 {
+		pathPart, query = basePart[:i], basePart[i:]
+	}
+	target := decodePathTarget(pathPart)
 	if target == "" {
 		return href
+	}
+
+	if tree, ok := r.crossWikiTarget(fromSlug, href); ok {
+		if _, _, known := splitTreeTarget(tree, r.treeWikis); known {
+			href = encodeURIPath(tree) + ".html" + query + frag
+			if r.cfg.Offline {
+				return href
+			}
+			return r.treeBase + href
+		}
 	}
 	// A leading slash counts from the bundle root, so it does not move with the
 	// page. Anything else is relative to the page. Clean clamps a root-relative
@@ -932,16 +1092,6 @@ func (r *Renderer) linkPath(fromSlug, href string) string {
 		clean = strings.TrimPrefix(path.Clean(target), "/")
 	} else {
 		clean = path.Clean(path.Join(path.Dir(fromSlug), target))
-	}
-
-	if tree, ok := r.crossWikiTarget(fromSlug, href); ok {
-		if _, _, known := splitTreeTarget(tree, r.treeWikis); known {
-			href = tree + ".html" + frag
-			if r.cfg.Offline {
-				return href
-			}
-			return r.treeBase + href
-		}
 	}
 
 	// A target that climbs out of the bundle is not ours to publish. It can
@@ -955,14 +1105,15 @@ func (r *Renderer) linkPath(fromSlug, href string) string {
 		if repoRel == "" || strings.HasPrefix(repoRel, "..") {
 			return href
 		}
-		return "/repo/" + repoRel + frag
+		return "/repo/" + encodeURIPath(repoRel) + query + frag
 	}
+	encoded := encodeURIPath(clean)
 	if !strings.HasSuffix(clean, ".md") {
 		// Every non-Markdown file in the bundle is copied into the site under
 		// its own path, so an in-bundle asset resolves like a page does.
-		return r.urlBase() + clean + frag
+		return r.urlBase() + encoded + query + frag
 	}
-	return r.urlBase() + strings.TrimSuffix(clean, ".md") + ".html" + frag
+	return r.urlBase() + strings.TrimSuffix(encoded, ".md") + ".html" + query + frag
 }
 
 func isHeading(n ast.Node) bool {

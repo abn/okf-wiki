@@ -70,7 +70,7 @@ func (r *Renderer) buildBacklinks() {
 	for _, s := range r.sections {
 		section := sectionHeading(s)
 		for _, p := range s.Pages {
-			source := r.urlBase() + p.Slug + ".html"
+			source := r.urlBase() + encodeURIPath(p.Slug) + ".html"
 			for _, l := range p.links {
 				if l.To == "" || l.To == p.Slug {
 					continue

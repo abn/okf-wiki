@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
-	"time"
 
 	"github.com/yuin/goldmark/ast"
 	footnoteast "github.com/yuin/goldmark/extension/ast"
@@ -15,12 +14,12 @@ import (
 // OKF sources family; per-claim attribution joins body footnotes to entries
 // through id.
 type Source struct {
-	ID           string `yaml:"id"`
-	Resource     string `yaml:"resource"`
-	Title        string `yaml:"title"`
-	Author       string `yaml:"author"`
-	UsageCount   int    `yaml:"usage_count"`
-	LastModified string `yaml:"last_modified"`
+	ID           string `yaml:"id" json:"id,omitempty"`
+	Resource     string `yaml:"resource" json:"resource"`
+	Title        string `yaml:"title" json:"title,omitempty"`
+	Author       string `yaml:"author" json:"author,omitempty"`
+	UsageCount   int    `yaml:"usage_count" json:"usageCount,omitempty"`
+	LastModified string `yaml:"last_modified" json:"lastModified,omitempty"`
 }
 
 // applySources rewrites footnote references whose label matches a sources[]
@@ -183,6 +182,16 @@ func (r *Renderer) sourceLink(fromSlug string, s *Source) (string, string) {
 	if res == "" || strings.ContainsAny(res, " \t\n") {
 		return text, ""
 	}
+	if isExternalRef(res) {
+		return text, res
+	}
+	if clean, frag, ok := r.resolveBundlePath(fromSlug, res); ok {
+		encoded := encodeURIPath(clean)
+		if strings.HasSuffix(clean, ".md") {
+			return text, r.urlBase() + strings.TrimSuffix(encoded, ".md") + ".html" + frag
+		}
+		return text, r.urlBase() + encoded + frag
+	}
 	return text, r.linkPath(fromSlug, res)
 }
 
@@ -200,7 +209,7 @@ func sourceMeta(s *Source) []string {
 		out = append(out, a)
 	}
 	if d := strings.TrimSpace(s.LastModified); d != "" {
-		if t, err := time.Parse(time.RFC3339, d); err == nil {
+		if t, ok := parseOKFTime(d); ok {
 			d = t.Format("2 Jan 2006")
 		}
 		out = append(out, d)

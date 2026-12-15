@@ -26,6 +26,7 @@ type GraphEdgeInfo struct {
 	From   string `json:"from"`
 	To     string `json:"to"`
 	Kind   string `json:"kind"`
+	Field  string `json:"field,omitempty"`
 	Anchor string `json:"anchor,omitempty"`
 	Text   string `json:"text,omitempty"`
 }
@@ -95,7 +96,7 @@ func LoadGraphCorpusFrom(read SourceReader) (*GraphCorpus, error) {
 		if _, ok := c.nodes[e.To]; !ok {
 			continue
 		}
-		info := GraphEdgeInfo{From: e.From, To: e.To, Kind: e.Kind, Anchor: e.Anchor, Text: e.Text}
+		info := GraphEdgeInfo{From: e.From, To: e.To, Kind: e.Kind, Field: e.Field, Anchor: e.Anchor, Text: e.Text}
 		c.edges = append(c.edges, info)
 		c.adj[e.From] = append(c.adj[e.From], adjEdge{peer: e.To, edge: info, kind: e.Kind})
 		c.adj[e.To] = append(c.adj[e.To], adjEdge{peer: e.From, edge: info, kind: e.Kind})
@@ -191,7 +192,7 @@ func (c *GraphCorpus) rebuild() {
 		if _, ok := c.nodes[e.To]; !ok {
 			continue
 		}
-		info := GraphEdgeInfo{From: e.From, To: e.To, Kind: e.Kind, Anchor: e.Anchor, Text: e.Text}
+		info := GraphEdgeInfo{From: e.From, To: e.To, Kind: e.Kind, Field: e.Field, Anchor: e.Anchor, Text: e.Text}
 		c.edges = append(c.edges, info)
 		c.adj[e.From] = append(c.adj[e.From], adjEdge{peer: e.To, edge: info, kind: e.Kind})
 		c.adj[e.To] = append(c.adj[e.To], adjEdge{peer: e.From, edge: info, kind: e.Kind})

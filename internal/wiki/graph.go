@@ -185,13 +185,15 @@ type GraphNode struct {
 }
 
 // GraphEdge is one relation. Kind is "link" for a Markdown link, "tag" for a
-// frontmatter tag, or "previous"/"next" for the page order inside a section.
-// A link carries the heading anchor and the link text that place it in the
-// page; the page-order edges carry neither.
+// frontmatter tag, "path" for a frontmatter path field that resolves to a
+// concept, or "previous"/"next" for the page order inside a section. A link
+// carries the heading anchor and the link text that place it in the page; a
+// path edge names its frontmatter field; the page-order edges carry neither.
 type GraphEdge struct {
 	From   string `json:"from"`
 	To     string `json:"to"`
 	Kind   string `json:"kind"`
+	Field  string `json:"field,omitempty"`
 	Anchor string `json:"anchor,omitempty"`
 	Text   string `json:"text,omitempty"`
 }
@@ -211,7 +213,8 @@ type GraphIndex struct {
 func pageNodeID(slug string) string { return "page:" + slug }
 
 // BuildGraph collects one node per page and per tag, a link edge for every
-// in-bundle Markdown link, and a tag edge for every frontmatter tag. An
+// in-bundle Markdown link, a tag edge for every frontmatter tag, and a path
+// edge for every frontmatter path field that resolves to a concept. An
 // in-bundle link whose target the bundle does not contain becomes a stub node,
 // so a broken link is visible rather than silently missing. Order follows the
 // render's page order, which keeps the file byte-stable for an unchanged
@@ -219,17 +222,19 @@ func pageNodeID(slug string) string { return "page:" + slug }
 func (r *Renderer) BuildGraph() GraphIndex {
 	g := GraphIndex{Version: graphVersion, Nodes: []GraphNode{}, Edges: []GraphEdge{}}
 	byID := make(map[string]int)
+	pageSet := map[string]bool{}
 
 	for _, s := range r.sections {
 		for _, p := range s.Pages {
 			id := pageNodeID(p.Slug)
 			byID[id] = len(g.Nodes)
+			pageSet[p.Slug] = true
 			title := pageTitle(p)
 			g.Nodes = append(g.Nodes, GraphNode{
 				ID:        id,
 				Title:     title,
 				Label:     graphLabel(title),
-				URL:       r.urlBase() + p.Slug + ".html",
+				URL:       r.urlBase() + encodeURIPath(p.Slug) + ".html",
 				Kind:      "page",
 				Section:   sectionHeading(s),
 				SectionID: s.ID,
@@ -263,6 +268,23 @@ func (r *Renderer) BuildGraph() GraphIndex {
 					Kind:   "link",
 					Anchor: l.Anchor,
 					Text:   l.Text,
+				})
+			}
+			for _, ref := range pagePathFields(p) {
+				slug, ok := r.resolveConceptSlug(p.Slug, ref.Value)
+				if !ok || slug == p.Slug || !pageSet[slug] {
+					continue
+				}
+				key := "path\x00" + slug + "\x00" + ref.Field
+				if seen[key] {
+					continue
+				}
+				seen[key] = true
+				g.Edges = append(g.Edges, GraphEdge{
+					From:  from,
+					To:    pageNodeID(slug),
+					Kind:  "path",
+					Field: ref.Field,
 				})
 			}
 			for _, tag := range p.Tags {
@@ -497,13 +519,13 @@ func (r *Renderer) graphTarget(dest string) (string, bool) {
 		return "", false
 	}
 	slug := strings.TrimPrefix(dest, base)
-	if i := strings.IndexByte(slug, '#'); i >= 0 {
+	if i := strings.IndexAny(slug, "?#"); i >= 0 {
 		slug = slug[:i]
 	}
 	if !strings.HasSuffix(slug, ".html") {
 		return "", false
 	}
-	slug = strings.TrimSuffix(slug, ".html")
+	slug = decodePathTarget(strings.TrimSuffix(slug, ".html"))
 	if slug == "" || strings.HasPrefix(slug, "..") {
 		return "", false
 	}

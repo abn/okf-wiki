@@ -2,6 +2,7 @@ package wiki
 
 import (
 	"fmt"
+	"net/url"
 	"path/filepath"
 	"strings"
 	"unicode/utf8"
@@ -288,6 +289,9 @@ func (c *SearchCorpus) markdownRel(page AgentPage) (string, error) {
 		u = strings.TrimPrefix(u, c.Base)
 	}
 	u = strings.TrimPrefix(u, "./")
+	if decoded, err := url.PathUnescape(u); err == nil {
+		u = decoded
+	}
 	clean := filepath.Clean(filepath.FromSlash(u))
 	if clean == "." || filepath.IsAbs(clean) || strings.HasPrefix(clean, "..") {
 		return "", fmt.Errorf("unsafe Markdown path %q", page.MarkdownURL)

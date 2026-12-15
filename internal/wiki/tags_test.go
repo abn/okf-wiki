@@ -20,9 +20,8 @@ func TestTagPageLogKindTags(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(dir, "logs", "2026", "11"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	// Eleven entries: ten typed, one found by its path. #update is on three,
-	// #log on all eleven, #docs also sits on a non-log page, and #rare is on
-	// one entry, under a tenth of them.
+	// Eleven entries. #update is on three, #log on all eleven, #docs also sits
+	// on a non-log page, and #rare is on one entry, under a tenth of them.
 	for i := 1; i <= 10; i++ {
 		tags := "log"
 		switch {
@@ -36,8 +35,8 @@ func TestTagPageLogKindTags(t *testing.T) {
 		mustWrite(t, filepath.Join(dir, "logs", "2026", "11", fmt.Sprintf("%02d-entry.md", i)),
 			fmt.Sprintf("---\ntitle: Entry %d\ntype: Log Entry\ntags: [%s]\n---\n# Entry %d\n", i, tags, i))
 	}
-	mustWrite(t, filepath.Join(dir, "logs", "2026", "11", "20-untyped.md"),
-		"---\ntitle: Untyped entry\ntags: [log]\n---\n# Untyped entry\n")
+	mustWrite(t, filepath.Join(dir, "logs", "2026", "11", "20-entry.md"),
+		"---\ntitle: Eleventh entry\ntype: Log Entry\ntags: [log]\n---\n# Eleventh entry\n")
 
 	r, err := New(Config{Content: dir, Base: "/wiki/", Brand: Brand{Name: "t"}})
 	if err != nil {

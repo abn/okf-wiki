@@ -371,7 +371,7 @@ func TestReportTitleWarnings(t *testing.T) {
 			}
 			must("index.md", "---\ntitle: Home\n---\n# Home\n")
 			for i := 0; i < tc.long; i++ {
-				must(fmt.Sprintf("long%d.md", i), "---\ntitle: "+strings.Repeat("x", 81)+"\n---\n# Long\n")
+				must(fmt.Sprintf("long%d.md", i), "---\ntype: Reference\ntitle: "+strings.Repeat("x", 81)+"\n---\n# Long\n")
 			}
 			r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
 			if err != nil {
@@ -412,7 +412,7 @@ func TestReportGalleryWarnings(t *testing.T) {
 		gallery = append(gallery, fmt.Sprintf("![Missing %d](assets/missing%d.svg)", i, i))
 	}
 	gallery = append(gallery, "```")
-	must("gallery.md", "---\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
+	must("gallery.md", "---\ntype: Reference\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
 
 	r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
 	if err != nil {
@@ -448,7 +448,7 @@ func TestReportGalleryWarningsSingular(t *testing.T) {
 		gallery = append(gallery, fmt.Sprintf("![Missing %d](assets/missing%d.svg)", i, i))
 	}
 	gallery = append(gallery, "```")
-	must("gallery.md", "---\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
+	must("gallery.md", "---\ntype: Reference\ntitle: Gallery\n---\n# Gallery\n\n"+strings.Join(gallery, "\n")+"\n")
 
 	r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
 	if err != nil {
@@ -462,6 +462,36 @@ func TestReportGalleryWarningsSingular(t *testing.T) {
 		t.Fatalf("report has %d lines, want %d:\n%s", len(lines), galleryWarningShown+1, out.String())
 	}
 	if want := "okf-wiki: warning: 1 more gallery item could not be honoured"; lines[len(lines)-1] != want {
+		t.Errorf("last line = %q, want %q", lines[len(lines)-1], want)
+	}
+}
+
+func TestReportFrontmatterWarnings(t *testing.T) {
+	dir := t.TempDir()
+	must := func(name, body string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	must("index.md", "---\ntitle: Home\n---\n# Home\n")
+	for i := 0; i < frontmatterWarningShown+2; i++ {
+		must(fmt.Sprintf("bad%d.md", i), "---\ntype: Reference\ntitle: Bad\nsources:\n  - title: Missing\n---\n# Bad\n")
+	}
+	r, err := wiki.New(wiki.Config{Content: dir, Base: "/", Brand: wiki.Brand{Name: "t"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var out strings.Builder
+	reportFrontmatterWarnings(&out, r)
+	lines := strings.Split(strings.TrimSpace(out.String()), "\n")
+	if len(lines) != frontmatterWarningShown+1 {
+		t.Fatalf("report has %d lines, want %d:\n%s", len(lines), frontmatterWarningShown+1, out.String())
+	}
+	if !strings.Contains(lines[0], "sources entry is missing the required resource key") {
+		t.Errorf("first line = %q, want the ignored entry named", lines[0])
+	}
+	if want := "okf-wiki: warning: 2 more frontmatter entries were ignored"; lines[len(lines)-1] != want {
 		t.Errorf("last line = %q, want %q", lines[len(lines)-1], want)
 	}
 }

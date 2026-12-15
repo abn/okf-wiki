@@ -1249,8 +1249,8 @@ func TestFrontmatterParsing(t *testing.T) {
 	if len(fm.Tags) != 2 || fm.Tags[0] != "a" || fm.Tags[1] != "b" {
 		t.Fatalf("unexpected tags: %+v", fm.Tags)
 	}
-	if fm.Generated.At != "2026-01-02T03:04:05Z" {
-		t.Fatalf("unexpected generated.at: %q", fm.Generated.At)
+	if fm.Generated.Value.At != "2026-01-02T03:04:05Z" {
+		t.Fatalf("unexpected generated.at: %q", fm.Generated.Value.At)
 	}
 	if !strings.Contains(string(body), "# Cli") {
 		t.Fatalf("body lost its heading: %q", body)
@@ -1937,9 +1937,31 @@ func mustMkdir(t *testing.T, dir string) {
 
 func mustWrite(t *testing.T, path, body string) {
 	t.Helper()
-	if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+	if err := os.WriteFile(path, []byte(testConceptBody(path, body)), 0o644); err != nil {
 		t.Fatal(err)
 	}
+}
+
+func testConceptBody(path, body string) string {
+	if !strings.HasSuffix(path, ".md") || isReservedMarkdown(path) {
+		return body
+	}
+	for _, prefix := range []string{"---\n", "---\r\n"} {
+		if !strings.HasPrefix(body, prefix) {
+			continue
+		}
+		rest := body[len(prefix):]
+		end := strings.Index(rest, "\n---")
+		if end < 0 {
+			return body
+		}
+		head := rest[:end]
+		if strings.HasPrefix(head, "type:") || strings.Contains(head, "\ntype:") {
+			return body
+		}
+		return prefix + "type: Reference\n" + rest
+	}
+	return body
 }
 
 // TestNestedContentPagesRender walks a bundle with Markdown at three depths.
@@ -2657,8 +2679,7 @@ func TestTagPageHasNoActiveNav(t *testing.T) {
 
 // TestTagPageLifecycle covers the status-driven parts of a tag page: a
 // deprecated page is hidden behind the toggle and counted, draft and stale
-// pages carry badges. Trust tiers and dates are not rendered because no page
-// is required to carry verified or generated frontmatter.
+// pages carry badges.
 func TestTagPageLifecycle(t *testing.T) {
 	dir := t.TempDir()
 	mustWrite(t, filepath.Join(dir, "index.md"), strings.Join([]string{
@@ -3762,10 +3783,9 @@ func TestMultiSiteRootBaseKeepsAssetsAtTheRoot(t *testing.T) {
 	}
 }
 
-// TestMultiSiteSkipsABrokenWiki covers a tree where one wiki cannot be read: a
-// stale link in a linked checkout, a directory that vanished. The tree still
-// renders, the bad wiki is reported through SkippedSites, its partial output is
-// removed so nothing serves it, and no catalog card links to it.
+// TestMultiSiteSkipsABrokenWiki covers a tree where one wiki cannot be rendered.
+// The tree still renders, the bad wiki is reported through SkippedSites, its
+// partial output is removed so nothing serves it, and no catalog card links to it.
 func TestMultiSiteSkipsABrokenWiki(t *testing.T) {
 	dir := t.TempDir()
 	mustMkdir(t, filepath.Join(dir, "good"))
@@ -3773,11 +3793,7 @@ func TestMultiSiteSkipsABrokenWiki(t *testing.T) {
 		"---\ntype: Overview\ntitle: Good\n---\n# Good\n")
 	mustMkdir(t, filepath.Join(dir, "broken"))
 	mustWrite(t, filepath.Join(dir, "broken", "index.md"),
-		"---\ntype: Overview\ntitle: Broken\n---\n# Broken\n")
-	// A link that resolves to nothing, which is what a moved checkout leaves.
-	if err := os.Symlink("/nonexistent/elsewhere", filepath.Join(dir, "broken", "docs")); err != nil {
-		t.Skipf("symlinks are unavailable here: %v", err)
-	}
+		"---\ntype: Overview\ntitle: Broken\n---\n# Broken\n\n```vega-lite\n{\"mark\": \"bar\",}\n```\n")
 
 	out := t.TempDir()
 	r, err := New(Config{Content: dir, Base: "/", Brand: Brand{Name: "t"}, MultiSite: true})
@@ -3918,10 +3934,7 @@ func treeSearchFixture(t *testing.T) string {
 	// which is what a moved checkout leaves.
 	mustMkdir(t, filepath.Join(dir, "broken"))
 	mustWrite(t, filepath.Join(dir, "broken", "index.md"),
-		"---\ntype: Overview\ntitle: Broken\n---\n# Broken\n")
-	if err := os.Symlink("/nonexistent/elsewhere", filepath.Join(dir, "broken", "docs")); err != nil {
-		t.Skipf("symlinks are unavailable here: %v", err)
-	}
+		"---\ntype: Overview\ntitle: Broken\n---\n# Broken\n\n```vega-lite\n{\"mark\": \"bar\",}\n```\n")
 	return dir
 }
 
