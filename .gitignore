@@ -12,6 +12,10 @@ mermaid/mermaid-bundle.min.mjs
 mermaid/mermaid-bundle.min.js
 mermaid/vega-bundle.min.js
 
+# Generated landing site
+site/build/
+site/dist/
+
 # OS / editor
 .DS_Store
 .idea/

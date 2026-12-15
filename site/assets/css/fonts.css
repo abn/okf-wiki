@@ -1,0 +1,26 @@
+/* Self-hosted Latin faces, SIL OFL 1.1. Figtree reads as language, Inter is
+   operated, JetBrains Mono is code. */
+
+@font-face {
+  font-family: "Figtree";
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(../fonts/figtree/figtree-latin.woff2) format("woff2-variations");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(../fonts/inter/inter-latin.woff2) format("woff2-variations");
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url(../fonts/jetbrains-mono/jetbrains-mono-variable.woff2) format("woff2");
+}

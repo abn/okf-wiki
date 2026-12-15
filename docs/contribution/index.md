@@ -65,6 +65,8 @@ ready.
 - `mermaid`: the pinned client runtime builds: mermaid and ELK for diagrams,
   Vega-Lite for charts.
 - `scripts`: browser smoke tests and the image capture scripts.
+- `site`: the landing page, brand assets, shared docs theme and Cloudflare
+  build output. See [Landing page and Cloudflare build](website.md).
 - `Containerfile`: the multi-stage image build.
 
 ## Local hooks

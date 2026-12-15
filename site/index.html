@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>okf-wiki: your docs, rendered as a wiki</title>
+<meta name="description" content="okf-wiki renders an OKF v0.3 bundle into a static, branded, searchable wiki and serves it. Search, diagrams, charts, a knowledge graph and an agent surface are built in. One Go binary or one container, MIT licensed.">
+<meta name="theme-color" content="#F8F7F3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0C100E" media="(prefers-color-scheme: dark)">
+<link rel="canonical" href="https://okf.agync.dev/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="okf-wiki">
+<meta property="og:locale" content="en_GB">
+<meta property="og:title" content="okf-wiki: your docs, rendered as a wiki">
+<meta property="og:url" content="https://okf.agync.dev/">
+<meta property="og:description" content="A static, searchable, themeable wiki rendered from an OKF v0.3 bundle, with an agent surface built in. One Go binary or one container, MIT licensed.">
+<meta property="og:image" content="https://okf.agync.dev/assets/img/og.png">
+<meta property="og:image:secure_url" content="https://okf.agync.dev/assets/img/og.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The okf-wiki logo with the words &quot;Your docs, rendered as a wiki.&quot; Beside it, a small preview of a rendered documentation page.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="okf-wiki: your docs, rendered as a wiki">
+<meta name="twitter:description" content="A static, searchable, themeable wiki rendered from an OKF v0.3 bundle, with an agent surface built in. One Go binary or one container, MIT licensed.">
+<meta name="twitter:image" content="https://okf.agync.dev/assets/img/og.png">
+<meta name="twitter:image:alt" content="The okf-wiki logo with the words &quot;Your docs, rendered as a wiki.&quot; Beside it, a small preview of a rendered documentation page.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/assets/fonts/figtree/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jetbrains-mono/jetbrains-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/assets/css/fonts.css">
+<link rel="stylesheet" href="/assets/css/tokens.css">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/theme.js"></script>
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="/" aria-label="okf-wiki home">
+      <svg class="mark" viewBox="0 0 64 64" aria-hidden="true"><rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="#171717" stroke="#3B4A40"/><rect x="14" y="26" width="26" height="7" rx="3.5" fill="#FAFAFA"/><rect x="14" y="38" width="18" height="6" rx="3" fill="#6B6B6B"/><circle cx="45" cy="41" r="7" fill="#5FD68C"/></svg>
+      <span class="wordmark">okf-wiki</span>
+    </a>
+    <nav class="top-nav" aria-label="Site">
+      <a href="#features">Features</a>
+      <a class="nav-wide" href="#agents">Agents</a>
+      <a href="/docs/">Docs</a>
+      <a class="nav-mid" href="https://github.com/agync/okf-wiki">GitHub</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch colour theme" data-theme-toggle>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" stroke-width="1.25"/><path d="M8 1.75a6.25 6.25 0 0 1 0 12.5z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero wrap" aria-labelledby="h-hero">
+  <p class="eyebrow"><span class="eyebrow-mark" aria-hidden="true"></span>An agync project · OKF v0.3 · MIT</p>
+  <h1 id="h-hero">Your docs, rendered as a wiki.</h1>
+  <div class="hero-row">
+    <div class="hero-text">
+      <p class="lede">okf-wiki turns an OKF v0.3 bundle into a static, branded, searchable site, then serves it. Search, diagrams, charts, a knowledge graph and an agent surface come built in.</p>
+      <p class="lede-2">One Go binary or one container. No docs platform, no database, no build pipeline for every project.</p>
+    </div>
+    <div class="hero-cta">
+      <div class="cta-row">
+        <a class="btn btn-primary" href="/docs/">Read the docs</a>
+        <a class="btn" href="#start">Get started</a>
+      </div>
+      <p class="note">Read-only by design. Markdown stays the source of truth.</p>
+    </div>
+  </div>
+
+  <figure class="fig" data-tabs aria-label="Four surfaces produced from one Markdown bundle">
+    <div class="fig-tabs" role="tablist" aria-label="Surface">
+      <button type="button" role="tab" id="t-render" aria-controls="p-render" aria-selected="true"><span class="n">01 · render</span><span class="d">Markdown becomes a page</span></button>
+      <button type="button" role="tab" id="t-search" aria-controls="p-search" aria-selected="false" tabindex="-1"><span class="n">02 · search</span><span class="d">No search service</span></button>
+      <button type="button" role="tab" id="t-graph" aria-controls="p-graph" aria-selected="false" tabindex="-1"><span class="n">03 · graph</span><span class="d">Pages and links as a map</span></button>
+      <button type="button" role="tab" id="t-agent" aria-controls="p-agent" aria-selected="false" tabindex="-1"><span class="n">04 · agents</span><span class="d">Files and MCP</span></button>
+    </div>
+    <div class="fig-stack">
+      <div class="fig-panel" role="tabpanel" id="p-render" aria-labelledby="t-render">
+        <div class="fig-req">
+          <p class="fig-h"><span>source</span><span>docs/usage/cli.md</span></p>
+<pre tabindex="0" aria-label="Markdown source"><code><span class="c-c">---</span>
+<span class="c-k">type</span>: Guide
+<span class="c-k">title</span>: Command line
+<span class="c-k">description</span>: Running okf-wiki as a binary.
+<span class="c-k">tags</span>: [usage, cli]
+<span class="c-c">---</span>
+
+<span class="c-p"># Command line</span>
+
+<span class="c-c">&gt; [!TIP]</span>
+<span class="c-c">&gt; Add --mcp to publish search over MCP.</span>
+
+```bash
+okf-wiki serve --content ./docs --mcp
+```</code></pre>
+        </div>
+        <div class="fig-ans">
+          <div class="mini-page">
+            <p class="mini-crumb">Docs <span>/</span> Usage <span>/</span> Command line</p>
+            <div class="mini-page-head">
+              <p class="mini-title">Command line</p>
+              <span class="chip chip-type">Guide</span>
+            </div>
+            <p class="mini-lead">Running okf-wiki as a binary, with render, serve and detect.</p>
+            <div class="callout callout-tip">
+              <p class="callout-title"><span class="callout-icon" aria-hidden="true">i</span>Tip</p>
+              <p>Add <code>--mcp</code> to publish search over MCP on the same port.</p>
+            </div>
+            <div class="mini-code"><span class="c-p">$ </span>okf-wiki serve --content ./docs --mcp</div>
+            <div class="mini-meta"><span>Download Markdown</span><span>On this page</span><span>#usage #cli</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-panel" role="tabpanel" id="p-search" aria-labelledby="t-search">
+        <div class="fig-req">
+          <p class="fig-h"><span>catalogue</span><span>search-index.json</span></p>
+<pre tabindex="0" aria-label="Search index excerpt"><code>{
+  <span class="c-k">"base"</span>: <span class="c-s">"/docs/"</span>,
+  <span class="c-k">"pages"</span>: [
+    { <span class="c-k">"id"</span>: <span class="c-s">"page:usage/graph"</span>,
+      <span class="c-k">"title"</span>: <span class="c-s">"Graph view"</span> },
+    { <span class="c-k">"id"</span>: <span class="c-s">"page:reference/graph"</span>,
+      <span class="c-k">"title"</span>: <span class="c-s">"Graph catalogue"</span> }
+  ],
+  <span class="c-k">"entries"</span>: <span class="c-s">412</span>,
+  <span class="c-k">"maxChunkBytes"</span>: <span class="c-s">12000</span>
+}</code></pre>
+        </div>
+        <div class="fig-ans">
+          <div class="search-mock">
+            <p class="fig-h"><span>Search</span><span class="kbd-group"><kbd>esc</kbd></span></p>
+            <div class="search-field">
+              <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="m21 21-4.3-4.3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+              <span>graph</span><span class="caret" aria-hidden="true"></span>
+            </div>
+            <p class="search-group-title">Usage</p>
+            <div class="search-hit is-selected">
+              <p class="hit-top"><b>Graph view</b><span class="hit-path">Usage</span></p>
+              <p class="hit-snippet">Pages and tags become nodes. <mark>Graph</mark> controls filter, find a path and open the list view.</p>
+              <p class="hit-action">Open in graph <span>↵</span></p>
+            </div>
+            <p class="search-group-title">Reference</p>
+            <div class="search-hit">
+              <p class="hit-top"><b>Graph catalogue</b><span class="hit-path">Reference</span></p>
+              <p class="hit-snippet">The schema, node and edge fields, and how <mark>graph</mark>.json is built.</p>
+            </div>
+            <p class="search-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span><span class="search-scope">All wikis · This wiki</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-panel" role="tabpanel" id="p-graph" aria-labelledby="t-graph">
+        <div class="fig-req">
+          <p class="fig-h"><span>view state</span><span>graph.html?focus=…</span></p>
+<pre tabindex="0" aria-label="Graph view state"><code>{
+  <span class="c-k">"focus"</span>: <span class="c-s">"page:usage/graph"</span>,
+  <span class="c-k">"depth"</span>: <span class="c-s">1</span>,
+  <span class="c-k">"kind"</span>: <span class="c-s">"page"</span>,
+  <span class="c-k">"show"</span>: <span class="c-s">"all"</span>,
+  <span class="c-k">"tags"</span>: []
+}
+
+<span class="c-c">// edges: links, tags, path fields,</span>
+<span class="c-c">// previous and next page order</span></code></pre>
+        </div>
+        <div class="fig-ans">
+          <div class="graph-mock">
+            <p class="fig-h"><span>Focused neighbourhood</span><span>1 hop · 12 of 36 nodes lit</span></p>
+            <svg class="graph-svg" viewBox="0 0 760 250" role="img" aria-label="A small knowledge graph with section columns. The Graph view page is focused in green and its direct neighbours are lit.">
+              <rect class="g-cell" x="12" y="12" width="212" height="226" rx="10"/>
+              <rect class="g-cell" x="238" y="12" width="284" height="226" rx="10"/>
+              <rect class="g-cell" x="536" y="12" width="212" height="226" rx="10"/>
+              <text class="g-cell-label" x="26" y="34">Design</text>
+              <text class="g-cell-label" x="252" y="34">Usage</text>
+              <text class="g-cell-label" x="550" y="34">Reference</text>
+
+              <path class="g-edge" d="M74 88 154 144 74 198 106 124Z"/>
+              <path class="g-edge" d="M514 88 594 146 514 206"/>
+              <path class="g-edge" d="M600 52 680 112"/>
+              <path class="g-edge is-lit" d="M154 144 294 84"/>
+              <path class="g-edge is-lit" d="M382 132 300 194"/>
+              <path class="g-edge is-lit" d="M382 132 442 202"/>
+              <path class="g-edge is-lit" d="M382 132 560 92"/>
+              <path class="g-edge" d="M294 84 382 132"/>
+              <path class="g-edge" d="M560 92 610 154"/>
+              <path class="g-edge" d="M610 154 514 206"/>
+              <path class="g-edge" d="M106 124 294 84"/>
+
+              <circle class="g-node" cx="74" cy="88" r="7"/>
+              <circle class="g-node is-read" cx="154" cy="144" r="8"/>
+              <circle class="g-node" cx="74" cy="198" r="7"/>
+              <circle class="g-node" cx="106" cy="124" r="6"/>
+              <circle class="g-node is-read" cx="294" cy="84" r="8"/>
+              <circle class="g-node is-focus" cx="382" cy="132" r="10"/>
+              <circle class="g-node is-read" cx="300" cy="194" r="7"/>
+              <circle class="g-node is-read" cx="442" cy="202" r="7"/>
+              <circle class="g-node is-read" cx="560" cy="92" r="8"/>
+              <circle class="g-node" cx="514" cy="88" r="6"/>
+              <circle class="g-node" cx="610" cy="154" r="7"/>
+              <circle class="g-node" cx="514" cy="206" r="7"/>
+              <circle class="g-node" cx="600" cy="52" r="6"/>
+              <circle class="g-node" cx="680" cy="112" r="6"/>
+
+              <text class="g-label" x="74" y="72">Themes</text>
+              <text class="g-label is-lit" x="154" y="128">Rendering pipeline</text>
+              <text class="g-label" x="74" y="220">Branding</text>
+              <text class="g-label is-lit" x="294" y="68">Search</text>
+              <text class="g-label is-focus" x="382" y="112">Graph view</text>
+              <text class="g-label is-lit" x="300" y="214">Multi-site</text>
+              <text class="g-label is-lit" x="442" y="224">Command line</text>
+              <text class="g-label is-lit" x="560" y="76">Graph catalogue</text>
+              <text class="g-label is-read" x="610" y="176">Agent access</text>
+              <text class="g-label" x="514" y="230">Paths</text>
+            </svg>
+            <div class="mock-foot"><span>Filter, tags, type and sections</span><span>Shareable URL state</span><span>Keyboard and list view</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="fig-panel" role="tabpanel" id="p-agent" aria-labelledby="t-agent">
+        <div class="fig-req">
+          <p class="fig-h"><span>request</span><span>tools/call context_for</span></p>
+<pre tabindex="0" aria-label="MCP context request"><code>{
+  <span class="c-k">"query"</span>: <span class="c-s">"federated MCP search"</span>,
+  <span class="c-k">"maxTokens"</span>: <span class="c-s">1200</span>,
+  <span class="c-k">"limit"</span>: <span class="c-s">3</span>
+}</code></pre>
+        </div>
+        <div class="fig-ans">
+          <div class="agent-mock">
+            <p class="fig-h"><span>answer</span><span>extractive · truncated false · 900 tokens</span></p>
+            <div class="answer-card">
+              <p class="answer-top"><span class="answer-id">page:usage/mcp</span><span class="answer-anchor">#several-wikis</span></p>
+              <p class="answer-snippet">Repeat --source to federate. Page IDs are prefixed, search takes a sources filter, and one source failing still returns the rest.</p>
+              <p class="answer-meta"><span>url /docs/usage/mcp.html#several-wikis</span><span>hash 9c1f…</span></p>
+            </div>
+            <div class="answer-card">
+              <p class="answer-top"><span class="answer-id">page:usage/agent-access</span><span class="answer-anchor">#the-published-surface</span></p>
+              <p class="answer-snippet">llms.txt, pages.json, Markdown sources, graph.json, changes.json and health.json sit beside search and graph catalogues.</p>
+              <p class="answer-meta"><span>url /docs/usage/agent-access.html#the-published-surface</span><span>hash 6c2a…</span></p>
+            </div>
+            <p class="answer-foot"><span>llms.txt</span><span>pages.json</span><span>*.md</span><span>graph.json</span><span>changes.json</span><span>health.json</span></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption class="fig-cap">Page fragments and values are examples. The wiki on this site is rendered by okf-wiki from this project's own <a href="/docs/">docs bundle</a>.</figcaption>
+  </figure>
+</section>
+
+<section id="how" class="band wrap" aria-labelledby="h-how">
+  <div class="section-head">
+    <p class="eyebrow">How it works</p>
+    <h2 id="h-how">One folder in. A whole wiki out.</h2>
+    <p class="sub">okf-wiki reads an OKF bundle in a single pass and writes plain files. Nothing is queried at request time, and no service has to stay alive to keep the wiki online.</p>
+  </div>
+  <ol class="pipeline" aria-label="From OKF bundle to published wiki">
+    <li>
+      <span class="step-n">01</span>
+      <h3>Bundle</h3>
+      <p>Markdown with YAML frontmatter, tags, sources and assets. The folder you already keep in Git.</p>
+      <code>docs/</code>
+    </li>
+    <li>
+      <span class="step-n">02</span>
+      <h3>Render pass</h3>
+      <p>Walk, parse and highlight in process. Callouts, diagrams, charts, search index, graph and agent files are built together.</p>
+      <code>okf-wiki render</code>
+    </li>
+    <li>
+      <span class="step-n">03</span>
+      <h3>Static output</h3>
+      <p>Pages, Markdown sources, search JSON, graph catalogue and manifests, ready for any static host or an offline folder.</p>
+      <code>dist/</code>
+    </li>
+    <li>
+      <span class="step-n">04</span>
+      <h3>Serve or publish</h3>
+      <p>Run the same binary or container to serve the output, or upload the directory where you already host.</p>
+      <code>okf-wiki serve</code>
+    </li>
+  </ol>
+  <p class="scope-note"><strong>Read-only by design.</strong> No editor, database, authentication or multi-user state. The Markdown bundle stays the source of truth. <a href="/docs/overview.html">Read the scope</a></p>
+</section>
+
+<section id="features" class="band wrap" aria-labelledby="h-features">
+  <div class="section-head">
+    <p class="eyebrow">The reading surface</p>
+    <h2 id="h-features">More than rendered Markdown.</h2>
+    <p class="sub">The hard parts of a documentation site ship as files beside the pages: search with no service, a graph with no database, diagrams with no CDN.</p>
+  </div>
+  <div class="feature-grid">
+    <article class="feature">
+      <div class="feature-visual mini-search" aria-hidden="true">
+        <p class="mini-search-field"><span class="mini-mag"></span>graph<span class="mini-kbd">esc</span></p>
+        <div class="mini-result is-on"><b>Graph view</b><span>Pages and tags become nodes. <mark>Graph</mark> controls filter and focus.</span></div>
+        <div class="mini-result"><b>Graph catalogue</b><span>The schema and edge fields behind <mark>graph</mark>.json.</span></div>
+      </div>
+      <h3>Search without a service.</h3>
+      <p>A build-time index answers <kbd>Cmd</kbd> or <kbd>Ctrl K</kbd>. Results group by section or wiki, <code>#tag</code> searches tags, and any page hit can open straight in the graph.</p>
+      <a class="more" href="/docs/design/rendering.html">How the index is built</a>
+    </article>
+
+    <article class="feature">
+      <div class="feature-visual mini-graph" aria-hidden="true">
+        <svg viewBox="0 0 420 150" role="presentation">
+          <path d="M68 82 146 48 224 86 292 52 352 96"/>
+          <path d="M146 48 178 116 224 86 266 126 352 96"/>
+          <path d="M68 82 114 124 178 116"/>
+          <circle class="is-focus" cx="224" cy="86" r="9"/>
+          <circle class="is-lit" cx="146" cy="48" r="7"/>
+          <circle class="is-lit" cx="292" cy="52" r="7"/>
+          <circle class="is-lit" cx="178" cy="116" r="7"/>
+          <circle cx="68" cy="82" r="6"/>
+          <circle cx="114" cy="124" r="5"/>
+          <circle cx="266" cy="126" r="6"/>
+          <circle cx="352" cy="96" r="6"/>
+        </svg>
+        <span class="mini-graph-label">Graph view</span>
+        <span class="mini-graph-status">12 lit · 1 hop</span>
+      </div>
+      <h3>See how pages connect.</h3>
+      <p>Pages and tags are nodes; links and tags are edges. Filter by type, tag or section, find a path between pages, and open any page's local graph from its Connections panel.</p>
+      <a class="more" href="/docs/usage/graph.html">Graph view guide</a>
+    </article>
+
+    <article class="feature">
+      <div class="feature-visual mini-viz" aria-hidden="true">
+        <div class="mini-viz-card">
+          <span class="mini-viz-k">Mermaid · flowchart</span>
+          <svg viewBox="0 0 190 96" role="presentation">
+            <path d="M54 26H98M98 26V70M98 70H142" class="viz-line"/>
+            <rect x="8" y="14" width="46" height="24" rx="6"/>
+            <rect x="98" y="58" width="44" height="24" rx="6" class="is-accent"/>
+            <rect x="142" y="14" width="40" height="24" rx="6"/>
+            <path d="M98 26H142" class="viz-line"/>
+          </svg>
+        </div>
+        <div class="mini-viz-card">
+          <span class="mini-viz-k">Vega-Lite · chart</span>
+          <svg viewBox="0 0 190 96" role="presentation">
+            <path d="M18 78H174M18 78V14" class="viz-axis"/>
+            <rect x="34" y="46" width="18" height="32" rx="3"/>
+            <rect x="64" y="30" width="18" height="48" rx="3" class="is-accent"/>
+            <rect x="94" y="52" width="18" height="26" rx="3"/>
+            <rect x="124" y="22" width="18" height="56" rx="3" class="is-accent"/>
+            <rect x="154" y="40" width="10" height="38" rx="3"/>
+          </svg>
+        </div>
+      </div>
+      <h3>Diagrams and charts, still offline.</h3>
+      <p>Mermaid draws with ELK layout, pan and zoom, and a full-screen lightbox. Vega-Lite charts follow the theme. Both runtimes ship with the binary and container, so neither reaches for a CDN.</p>
+      <a class="more" href="/docs/usage/charts.html">Charts and diagrams</a>
+    </article>
+
+    <article class="feature">
+      <div class="feature-visual mini-blocks" aria-hidden="true">
+        <div class="mini-callout"><span class="mini-callout-mark">!</span><span><b>Note</b> Headings below the title carry permalinks.</span></div>
+        <div class="mini-code-block"><span class="c-p">$ </span>okf-wiki render --content docs --out public</div>
+        <div class="mini-tags"><span>#usage</span><span>#cli</span><span>task list</span><span>footnote</span></div>
+      </div>
+      <h3>Prose that keeps its detail.</h3>
+      <p>Syntax-highlighted code with copy buttons, GitHub alert callouts, tables, task lists, footnotes, citation lists, image galleries and a print stylesheet that keeps light ink on paper.</p>
+      <a class="more" href="/docs/testbed/blocks.html">See the test bed</a>
+    </article>
+  </div>
+</section>
+
+<section id="agents" class="band wrap" aria-labelledby="h-agents">
+  <div class="agent-shell">
+    <div class="section-head">
+      <p class="eyebrow">Agent surface</p>
+      <h2 id="h-agents">Readable by people. Legible to agents.</h2>
+      <p class="sub">Every render writes discovery files beside the HTML, and the same binary can expose a read-only MCP endpoint. Agents pick a page before fetching it, quote sections with anchors and content hashes, and never write back.</p>
+    </div>
+    <div class="agent-grid">
+      <div class="agent-files">
+        <p class="panel-title">Published with every wiki</p>
+        <dl class="file-list">
+          <div><dt><code>llms.txt</code></dt><dd>A sectioned index of pages with links to their Markdown sources.</dd></div>
+          <div><dt><code>pages.json</code></dt><dd>Titles, URLs, tags, trust, sources, headings and content hashes for each page.</dd></div>
+          <div><dt><code>*.md</code></dt><dd>The source sits beside each rendered page, with its frontmatter intact.</dd></div>
+          <div><dt><code>graph.json</code></dt><dd>Pages, tags, link edges, path-field edges and page order.</dd></div>
+          <div><dt><code>changes.json</code> <code>health.json</code></dt><dd>The latest diff, broken links, orphans, tag-only pages, cycles, stale pages and hubs.</dd></div>
+        </dl>
+        <div class="planner">
+          <p class="panel-title">Plan a capture</p>
+          <p><code>okf-wiki similar</code> and the MCP <code>suggest_pages</code> tool rank the existing subjects a draft should update, or answer that it starts a new one. No model, same answer every run.</p>
+          <a class="more" href="/docs/usage/similar.html">Plan a capture</a>
+        </div>
+      </div>
+      <div class="agent-code">
+        <div class="code-card" data-tabs>
+          <div class="code-tabs" role="tablist" aria-label="MCP setup">
+            <button type="button" role="tab" id="tab-stdio" aria-controls="panel-stdio" aria-selected="true">Stdio</button>
+            <button type="button" role="tab" id="tab-federated" aria-controls="panel-federated" aria-selected="false" tabindex="-1">Federated</button>
+            <button type="button" role="tab" id="tab-http" aria-controls="panel-http" aria-selected="false" tabindex="-1">HTTP</button>
+          </div>
+          <div class="code-panel" role="tabpanel" id="panel-stdio" aria-labelledby="tab-stdio">
+            <div class="fig-h"><span>MCP client configuration</span><button class="copy" type="button" data-copy-from="mcp-stdio">Copy</button></div>
+<pre id="mcp-stdio" tabindex="0" aria-label="MCP stdio configuration"><code>{
+  <span class="c-k">"mcpServers"</span>: {
+    <span class="c-k">"okf-wiki"</span>: {
+      <span class="c-k">"command"</span>: <span class="c-s">"okf-wiki"</span>,
+      <span class="c-k">"args"</span>: [<span class="c-s">"mcp"</span>, <span class="c-s">"--out"</span>, <span class="c-s">"/srv/wiki/public"</span>, <span class="c-s">"--base"</span>, <span class="c-s">"/docs/"</span>]
+    }
+  }
+}</code></pre>
+          </div>
+          <div class="code-panel" role="tabpanel" id="panel-federated" aria-labelledby="tab-federated">
+            <div class="fig-h"><span>Several published wikis</span><button class="copy" type="button" data-copy-from="mcp-federated">Copy</button></div>
+<pre id="mcp-federated" tabindex="0" aria-label="Federated MCP command"><code>okf-wiki mcp \
+  --source docs=https://docs.example.com/wiki/ \
+  --source ops=https://ops.example.com/wiki/ \
+  --source-token ops=OPS_TOKEN</code></pre>
+          </div>
+          <div class="code-panel" role="tabpanel" id="panel-http" aria-labelledby="tab-http">
+            <div class="fig-h"><span>One HTTP listener for several wikis</span><button class="copy" type="button" data-copy-from="mcp-http">Copy</button></div>
+<pre id="mcp-http" tabindex="0" aria-label="HTTP MCP command"><code>okf-wiki mcp --http 127.0.0.1:8090 \
+  --source docs=https://docs.example.com/wiki/
+
+<span class="c-c"># MCP clients POST JSON-RPC to http://127.0.0.1:8090/mcp</span></code></pre>
+          </div>
+        </div>
+        <p class="small muted agent-note">With <code>serve --mcp</code>, the endpoint sits at <code>&lt;base&gt;/_/mcp</code> on the wiki's own listener. <a href="/docs/usage/mcp.html">MCP server guide</a></p>
+        <div class="tool-list" aria-label="Read-only MCP tools">
+          <p class="tool-label">Ten read-only tools</p>
+          <ul>
+            <li><code>list_sources</code></li>
+            <li><code>search_wiki</code></li>
+            <li><code>suggest_pages</code></li>
+            <li><code>read_page</code></li>
+            <li><code>read_section</code></li>
+            <li><code>context_for</code></li>
+            <li><code>neighbors</code></li>
+            <li><code>path</code></li>
+            <li><code>changes</code></li>
+            <li><code>health</code></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trees" class="band wrap split" aria-labelledby="h-trees">
+  <div class="split-text">
+    <p class="eyebrow">Multi-site trees</p>
+    <h2 id="h-trees">Many wikis, one published tree.</h2>
+    <p class="sub">Point <code>--multi-site</code> at a folder of bundles and publish them as one site. Every folder with an <code>index.md</code> is a wiki; the rest are groups with generated indexes.</p>
+    <ul class="check-list">
+      <li><strong>One search and one graph</strong> span the tree, with hits grouped by wiki and a toggle to narrow to the current one.</li>
+      <li><strong>One brand and breadcrumb trail</strong> sit above every wiki, from the tree root to the page you are reading.</li>
+      <li><strong>Each wiki stays portable.</strong> Its own theme, bundle download, <code>llms.txt</code> and <code>pages.json</code>; the tree writes a router at the root.</li>
+      <li><strong>Links can cross.</strong> A relative Markdown link to a sibling wiki becomes an edge between the two wikis in the aggregate graph.</li>
+    </ul>
+    <div class="more-row">
+      <a class="more" href="/docs/usage/multi-site.html">Multi-site guide</a>
+      <a class="more" href="/docs/usage/multi-site-tour.html">Take the tour</a>
+    </div>
+  </div>
+  <figure class="tree-fig" aria-label="An example group index with wiki cards and a folder row">
+    <div class="tree-bar"><span class="tree-path">Wiki <b>/</b> Projects</span><span class="tree-count">3 wikis</span></div>
+    <div class="tree-body">
+      <article class="tree-card">
+        <span class="badge">Wiki</span>
+        <h3>Operations</h3>
+        <p>Runbooks, on-call notes and the services they cover.</p>
+        <footer><span>18 pages</span><span>Open →</span></footer>
+      </article>
+      <article class="tree-card">
+        <span class="badge">Wiki</span>
+        <h3>Strategy</h3>
+        <p>Plans, research notes and quarterly decisions.</p>
+        <footer><span>9 pages</span><span>Open →</span></footer>
+      </article>
+      <div class="tree-folder">
+        <span class="badge badge-folder">Folder</span>
+        <span class="folder-name">Handbook</span>
+        <span class="folder-desc">3 wikis inside</span>
+        <span class="folder-go">→</span>
+      </div>
+    </div>
+    <figcaption>Example group index. Wiki cards lead; folders follow as compact rows.</figcaption>
+  </figure>
+</section>
+
+<section id="themes" class="band wrap split split-theme" aria-labelledby="h-themes">
+  <figure class="theme-fig" aria-label="A theme directory layered over the embedded default, with light and dark palette previews">
+    <div class="theme-code">
+      <p class="fig-h"><span>theme.json</span><span>layer over embedded paper</span></p>
+<pre tabindex="0" aria-label="Theme manifest example"><code>{
+  <span class="c-k">"name"</span>: <span class="c-s">"acme"</span>,
+  <span class="c-k">"assets"</span>: {
+    <span class="c-k">"tokens.css"</span>: { <span class="c-k">"mode"</span>: <span class="c-s">"replace"</span> }
+  }
+}</code></pre>
+    </div>
+    <div class="theme-swatches">
+      <div class="swatch swatch-light">
+        <p class="swatch-label">Light</p>
+        <div class="swatch-page">
+          <span class="swatch-line w70"></span>
+          <span class="swatch-line w50"></span>
+          <span class="swatch-pill">Search</span>
+        </div>
+        <div class="swatch-dots" aria-hidden="true"><i class="sw-bg"></i><i class="sw-ink"></i><i class="sw-accent"></i></div>
+      </div>
+      <div class="swatch swatch-dark">
+        <p class="swatch-label">Dark</p>
+        <div class="swatch-page">
+          <span class="swatch-line w70"></span>
+          <span class="swatch-line w50"></span>
+          <span class="swatch-pill">Search</span>
+        </div>
+        <div class="swatch-dots" aria-hidden="true"><i class="sw-bg"></i><i class="sw-ink"></i><i class="sw-accent"></i></div>
+      </div>
+    </div>
+    <figcaption>One palette feeds this page and the docs theme. The wiki on this site uses the theme in <code>site/theme</code>.</figcaption>
+  </figure>
+  <div class="split-text">
+    <p class="eyebrow">Themes at runtime</p>
+    <h2 id="h-themes">Re-skin it with a directory, not a rebuild.</h2>
+    <p class="sub">The look of a wiki is a theme directory layered over the embedded default. A theme restates only what it changes, so a recolour is one stylesheet and a mount.</p>
+    <ul class="check-list">
+      <li><strong>Recolour.</strong> Copy <code>tokens.css</code> and change the values you care about. Fonts, template and clients stay inherited.</li>
+      <li><strong>Reskin, or relayout.</strong> Swap the stylesheet, fonts, mark and favicon, or replace <code>template.html</code> while keeping the documented DOM contract.</li>
+      <li><strong>No new image.</strong> Use <code>--theme DIR</code> or <code>OKF_WIKI_THEME</code>. In a container it is a read-only bind mount and an environment variable.</li>
+      <li><strong>Self-describing.</strong> Every render writes <code>theme.json</code> with the resolved theme, assets and base, and fingerprints asset URLs.</li>
+    </ul>
+    <div class="more-row">
+      <a class="more" href="/docs/reference/themes.html">Theme reference</a>
+      <a class="more" href="/docs/design/branding.html">Branding and theming</a>
+    </div>
+  </div>
+</section>
+
+<section id="more" class="band wrap" aria-labelledby="h-more">
+  <div class="section-head">
+    <p class="eyebrow">Smaller parts</p>
+    <h2 id="h-more">Also in the box.</h2>
+    <p class="sub">Everything here is part of the render, not a plugin to wire up.</p>
+  </div>
+  <ul class="extras">
+    <li>
+      <h3><a href="/docs/reference/okf-v03.html">OKF v0.3 concepts</a></h3>
+      <p>Trust tiers, status and stale badges, <code>superseded_by</code>, citation lists from <code>sources</code>, and the Attested Computation contract.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/design/rendering.html#tags">Tag pages</a></h3>
+      <p>Each tag gets a page with counts, co-occurring tags, grouped listings and a deprecated toggle. Search <code>#tag</code> to filter the catalogue.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/usage/cli.html#live-reload">Live reload</a></h3>
+      <p><code>serve --watch</code> polls the bundle and theme, re-renders atomically, and keeps serving the last good render if an edit is broken.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/usage/offline.html">Offline folder</a></h3>
+      <p><code>--offline</code> emits relative URLs with embedded search and graph data for opening straight from <code>file://</code>.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/design/rendering.html#print-and-download">Print and downloads</a></h3>
+      <p>Print drops to a light single column; every page links its Markdown source, and <code>--bundle</code> offers the whole bundle as a zip.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/reference/themes.html#the-dom-contract">Reading mode</a></h3>
+      <p>A full-width toggle widens the article and tucks navigation away when you want the page alone.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/usage/mcp.html#check-freshness-and-health">Health and changes</a></h3>
+      <p>Each render compares against the last and reports added, changed and removed pages, broken links, orphans, cycles and stale pages.</p>
+    </li>
+    <li>
+      <h3><a href="/docs/usage/similar.html">Capture planner</a></h3>
+      <p><code>okf-wiki similar</code> and MCP <code>suggest_pages</code> rank existing subjects before a new page is written.</p>
+    </li>
+  </ul>
+</section>
+
+<section id="start" class="band wrap" aria-labelledby="h-start">
+  <div class="code-head">
+    <div>
+      <p class="eyebrow">Get started</p>
+      <h2 id="h-start">Point it at a folder.</h2>
+    </div>
+    <p class="sub">A multiarch container, prebuilt release binaries and a GitHub Action all render the same static output. The diagram and chart runtimes travel with them, so diagrams work offline.</p>
+  </div>
+  <div class="code-card" data-tabs>
+    <div class="code-tabs" role="tablist" aria-label="Install or publish">
+      <button type="button" role="tab" id="tab-container" aria-controls="panel-container" aria-selected="true">Container</button>
+      <button type="button" role="tab" id="tab-binary" aria-controls="panel-binary" aria-selected="false" tabindex="-1">Binary</button>
+      <button type="button" role="tab" id="tab-action" aria-controls="panel-action" aria-selected="false" tabindex="-1">GitHub Action</button>
+    </div>
+    <div class="code-panel" role="tabpanel" id="panel-container" aria-labelledby="tab-container">
+      <div class="install"><code><span class="c-p" aria-hidden="true">$ </span>podman run --rm -p 8080:8080 -v "$PWD/docs:/content:ro" ghcr.io/abn/okf-wiki:latest</code><button class="copy" type="button" data-copy="podman run --rm -p 8080:8080 -v &quot;$PWD/docs:/content:ro&quot; ghcr.io/abn/okf-wiki:latest">Copy</button></div>
+<pre tabindex="0" aria-label="Container example"><code><span class="c-c"># open http://127.0.0.1:8080/wiki/</span>
+<span class="c-c"># on an SELinux host, append ,Z to the mount: :ro,Z</span>
+<span class="c-c"># docker works the same way</span></code></pre>
+    </div>
+    <div class="code-panel" role="tabpanel" id="panel-binary" aria-labelledby="tab-binary">
+      <div class="install"><code><span class="c-p" aria-hidden="true">$ </span>curl -fsSLO https://github.com/agync/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz</code><button class="copy" type="button" data-copy="curl -fsSLO https://github.com/agync/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz">Copy</button></div>
+<pre tabindex="0" aria-label="Binary example"><code>tar -xzf okf-wiki_linux_amd64.tar.gz
+cd okf-wiki_linux_amd64
+./okf-wiki serve --content /path/to/bundle
+
+<span class="c-c"># archives for linux, macOS and Windows on amd64 and arm64</span></code></pre>
+    </div>
+    <div class="code-panel" role="tabpanel" id="panel-action" aria-labelledby="tab-action">
+      <div class="install"><code><span class="c-p" aria-hidden="true">$ </span>uses: agync/okf-wiki/action@main</code><button class="copy" type="button" data-copy="uses: agync/okf-wiki/action@main">Copy</button></div>
+<pre tabindex="0" aria-label="GitHub Action example"><code>- uses: actions/checkout@v7
+
+- uses: agync/okf-wiki/action@main
+  with:
+    content: docs
+    bundle: true
+    deploy: true    <span class="c-c"># omit to build only</span></code></pre>
+    </div>
+  </div>
+  <p class="small muted code-foot">The docs on this site are rendered from <code>docs/</code> by the same binary, with the theme in <code>site/theme</code>. For a static host, upload the rendered directory unchanged. <a href="/docs/usage/cli.html#installing-it">Install options</a> · <a href="/docs/usage/hosting.html">Static hosting</a></p>
+</section>
+
+<section class="end wrap" aria-labelledby="h-end">
+  <div>
+    <p class="eyebrow">Open source · MIT</p>
+    <h2 id="h-end">Open the docs. Then render your own.</h2>
+  </div>
+  <div class="end-cta">
+    <div class="cta-row">
+      <a class="btn btn-primary" href="/docs/">Read the docs</a>
+      <a class="btn" href="https://github.com/agync/okf-wiki">Source on GitHub</a>
+    </div>
+    <p class="note">The wiki on this site is rendered by okf-wiki from the project's own <code>docs/</code> bundle.</p>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap foot-row">
+    <span class="foot-brand"><svg class="mark mark-small" viewBox="0 0 64 64" aria-hidden="true"><rect x="0.5" y="0.5" width="63" height="63" rx="15.5" fill="#171717" stroke="#3B4A40"/><rect x="14" y="26" width="26" height="7" rx="3.5" fill="#FAFAFA"/><rect x="14" y="38" width="18" height="6" rx="3" fill="#6B6B6B"/><circle cx="45" cy="41" r="7" fill="#5FD68C"/></svg><span class="wordmark">okf-wiki</span></span>
+    <span>An agync project. MIT licensed. No analytics, no cookies.</span>
+    <nav aria-label="Footer">
+      <a href="/docs/">Docs</a>
+      <a href="/docs/usage/mcp.html">MCP</a>
+      <a href="/docs/reference/themes.html">Themes</a>
+      <a href="/docs/usage/cli.html">CLI</a>
+      <a href="https://github.com/agync/okf-wiki">GitHub</a>
+    </nav>
+  </div>
+</footer>
+</body>
+</html>
