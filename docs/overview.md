@@ -7,10 +7,12 @@ tags: [overview]
 
 # What okf-wiki is
 
-okf-wiki turns a directory of Markdown with YAML frontmatter (an OKF v0.2
+okf-wiki turns a directory of Markdown with YAML frontmatter (an OKF v0.3
 bundle) into a small static site: sidebar navigation, an on-page table of
 contents, syntax-highlighted code, GitHub alert callouts, Mermaid diagrams, and
-a full-text search modal. It then serves that site.
+a full-text search modal. It then serves that site. See
+[OKF v0.3 support](reference/okf-v03.md) for the fields and reader rules it
+consumes.
 
 It exists so a project can keep plain Markdown as the source of truth and still
 browse it as a wiki, without a build pipeline per project.

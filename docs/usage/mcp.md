@@ -259,8 +259,9 @@ two pages:
 }
 ```
 
-`path` uses link edges. `previous` and `next` are page-order navigation and
-come from `graph.json`. Tag hubs are not used to claim a page-to-page path.
+`path` follows every edge kind unless `kinds` narrows it. `link` and `path`
+edges are content relationships, `previous` and `next` are page-order
+navigation from `graph.json`, and `tag` edges pass through tag hubs.
 
 ### Plan a capture
 

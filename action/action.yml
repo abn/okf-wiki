@@ -1,5 +1,5 @@
 name: okf-wiki
-description: Render an OKF v0.2 bundle as a static, searchable wiki, and optionally publish it to GitHub Pages.
+description: Render an OKF v0.3 bundle as a static, searchable wiki, and optionally publish it to GitHub Pages.
 author: okf-wiki
 
 branding:

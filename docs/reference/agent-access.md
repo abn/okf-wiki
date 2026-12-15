@@ -23,8 +23,8 @@ the tree base, where it covers everything under it.
 ## llms.txt
 
 `llms.txt` is a Markdown discovery document. It starts with the wiki title and
-description, links to `pages.json`, and then groups one line per page by
-section:
+description from the bundle-root metadata, links to `pages.json`, and then
+groups one line per page by section:
 
 ```markdown
 # Wiki
@@ -72,6 +72,10 @@ table with plain page IDs, and the aggregate at the tree base holds all of them:
 ```json
 {
   "version": 1,
+  "okfVersion": "0.3",
+  "title": "Example docs",
+  "description": "Documentation for the example service.",
+  "license": "MIT",
   "generatedAt": "2026-10-23",
   "pages": [
     {
@@ -83,6 +87,19 @@ table with plain page IDs, and the aggregate at the tree base holds all of them:
       "section": "Usage",
       "tags": ["usage", "cli"],
       "status": "stable",
+      "generatedAt": "2026-10-20T09:00:00Z",
+      "generatedBy": "human:jane",
+      "trust": "human-reviewed",
+      "verified": [
+        {"by": "human:jane", "at": "2026-10-21T09:00:00Z"}
+      ],
+      "sources": [
+        {
+          "id": "cli-ref",
+          "resource": "https://example.com/cli",
+          "title": "CLI reference"
+        }
+      ],
       "contentHash": "…",
       "headings": [
         {"id": "live-reload", "title": "Live reload"}
@@ -102,10 +119,20 @@ table with plain page IDs, and the aggregate at the tree base holds all of them:
 | `section` | The section title. |
 | `site`, `siteKey` | The wiki title and path, only in a tree aggregate. |
 | `type`, `status` | Frontmatter values, when present. |
+| `resource`, `supersededBy` | Frontmatter path fields, when present. |
 | `tags` | The page's frontmatter tags. |
-| `generatedAt`, `staleAfter` | Frontmatter dates, when present. |
+| `generatedAt`, `generatedBy`, `staleAfter` | Frontmatter dates and generator, when present. |
+| `trust` | Current trust tier: `unverified`, `machine-confirmed` or `human-reviewed`. |
+| `verified` | Verification events, when present. |
+| `sources` | The `sources` list, when present. |
+| `contract` | Attested Computation contract, when present: `runtime`, `parameters`, `computation`, `executor` and `attester`. |
 | `contentHash` | SHA-256 of the page's Markdown source, including frontmatter. |
 | `headings` | Heading anchors and titles, in document order. |
+
+The manifest top level also carries the bundle-root metadata when declared:
+`okfVersion`, `title`, `description` and `license`. For a tree aggregate, the
+title and description come from the tree's own metadata and the per-wiki entries
+keep their own page fields.
 
 The `headings` list uses the same anchors as the rendered page, so an agent can
 cite `url#anchor` or fetch the Markdown and find the section by its heading.
@@ -204,11 +231,13 @@ section that would cross the budget. The response sets `truncated` when the
 budget or the 12,000-byte index cap shortened any section. The text is
 extractive; no summary is generated.
 
-`neighbors` accepts `link`, `tag`, `previous` and `next` in `kinds`. Previous
-and next are stored in `graph.json` from the page order inside each site and
-section; the agent reader also derives them from `pages.json` for older
-catalogues. `path` uses the same undirected graph, so it can follow links, tags
-or page order. A path result includes the edge that connects each pair.
+`neighbors` accepts `link`, `tag`, `path`, `previous` and `next` in `kinds`.
+Path edges come from frontmatter path fields that resolve to a concept, and
+carry the field name in `field`. Previous and next are stored in `graph.json`
+from the page order inside each site and section; the agent reader also derives
+them from `pages.json` for older catalogues. `path` uses the same undirected
+graph, so it can follow links, tags, path fields or page order. A path result
+includes the edge that connects each pair.
 
 `changes` reads `changes.json`, which compares the current `pages.json` with the
 previous render in the output directory. It reports `added`, `changed` and
@@ -216,7 +245,8 @@ previous render in the output directory. It reports `added`, `changed` and
 render is stored; a first render reports every page as `added`. `health` reads
 `health.json`, which reports broken links, orphans, tag-only pages, link cycles,
 stale pages and the ten most connected pages. Index pages are not orphans.
-Stale dates are parsed as RFC 3339, like the tag badge.
+Stale dates accept an RFC 3339 date-time with an offset or a date only, like the
+tag badge; a malformed `stale_after` is never treated as fresh.
 
 `search_wiki` works without `pages.json`, with the Markdown URL derived from the
 HTML URL. Page IDs, `read_page`, `read_section`, the tag filter and the site
