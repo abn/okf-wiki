@@ -799,8 +799,7 @@ mark { background: var(--accent-tint); color: var(--text); border-radius: 3px; p
   .section-head h2, .split-text h2, .code-head h2 { font-size: clamp(28px, 8vw, 36px); }
   .feature-grid { gap: 14px; }
   .feature { border-radius: 18px; }
-  .mini-viz { grid-template-columns: 1fr; }
-  .mini-viz-card:nth-child(2) { display: none; }
+  .mini-viz { grid-template-columns: 1fr 1fr; }
   .file-list > div { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .theme-swatches { grid-template-columns: 1fr; }
   .g-label:not(.is-focus), .g-cell-label { display: none; }

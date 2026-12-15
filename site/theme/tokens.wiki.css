@@ -163,6 +163,7 @@ html .wordmark {
   color: var(--color-heading);
 }
 html .brand-sub { font-family: var(--font-code); }
+html .version-tag { font-family: var(--font-code); }
 html .side-title-link,
 html .side-subsum a {
   display: inline-flex;
