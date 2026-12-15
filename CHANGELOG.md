@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/agync/okf-wiki/compare/v1.6.0...v1.7.0) (2026-12-15)
+
+
+### Features
+
+* **site:** polish docs version pill and quick start ([84e91bb](https://github.com/agync/okf-wiki/commit/84e91bbf3094ab3cffa61577f6ec01866cbfa79f))
+
+
+### Bug Fixes
+
+* **render:** accept month-grouped log paths ([6b5c4ff](https://github.com/agync/okf-wiki/commit/6b5c4ff63b58f28becaf96b1b7f18ba92d36212d))
+* **site:** give pipeline arrows room between cards ([55ea2ec](https://github.com/agync/okf-wiki/commit/55ea2ecc745f85516c2b18fa4a38e51aaebdf0a0))
+
 ## [1.6.0](https://github.com/agync/okf-wiki/compare/v1.5.0...v1.6.0) (2026-12-15)
 
 
