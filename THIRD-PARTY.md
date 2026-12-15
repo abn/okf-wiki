@@ -42,8 +42,8 @@ and the transitive dependencies it inlines, are third-party:
 
 | Component | Version | License |
 | :--- | :--- | :--- |
-| mermaid | 12.2.0 | MIT |
-| @mermaid-js/layout-elk | 1.0.1 | MIT |
+| mermaid | 12.4.1 | MIT |
+| @mermaid-js/layout-elk | 1.0.2 | MIT |
 | elkjs | 0.9.3 | EPL-2.0 |
 | katex | 0.16.47 | MIT |
 
@@ -87,9 +87,9 @@ third-party:
 
 | Component | Version | License |
 | :--- | :--- | :--- |
-| vega | 6.4.0 | BSD-3-Clause |
+| vega | 6.4.2 | BSD-3-Clause |
 | vega-lite | 6.5.0 | BSD-3-Clause |
-| vega-embed | 7.3.0 | BSD-3-Clause |
+| vega-embed | 7.5.0 | BSD-3-Clause |
 | vega-interpreter | 2.3.2 | BSD-3-Clause |
 
 Transitive dependencies are the vega-* packages under BSD-3-Clause, the d3-*
