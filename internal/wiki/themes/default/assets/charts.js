@@ -26,9 +26,9 @@
   // without the page changing. The interpreter has no classic build, so a
   // chart drawn from the CDN needs a policy that allows eval.
   var CDN = [
-    'https://cdn.jsdelivr.net/npm/vega@6.4.0/build/vega.min.js',
+    'https://cdn.jsdelivr.net/npm/vega@6.4.2/build/vega.min.js',
     'https://cdn.jsdelivr.net/npm/vega-lite@6.5.0/build/vega-lite.min.js',
-    'https://cdn.jsdelivr.net/npm/vega-embed@7.3.0/build/vega-embed.min.js'
+    'https://cdn.jsdelivr.net/npm/vega-embed@7.5.0/build/vega-embed.min.js'
   ];
 
   var runtime = null;
