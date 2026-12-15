@@ -16,7 +16,8 @@ A page is a page wherever it sits in the bundle. A nested directory does not
 become a section of its own, it does not appear separately in the sidebar, and a
 section that has no `index.md` gets no entry of its own in the sidebar. What
 changes is only the URL and the ordering: the page is sorted with its siblings
-by title.
+by title, unless a sibling sets an explicit `order` in frontmatter like
+[Ordering](ordering.md).
 
 Links work the same from any depth. This one goes back up two levels to a page
 in another section:

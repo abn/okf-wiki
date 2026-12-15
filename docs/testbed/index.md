@@ -18,6 +18,7 @@ Nothing here is documentation about the renderer itself. That is
 | [Galleries](galleries.md) | A five-image carousel and a single image |
 | [Headings](headings.md) | Table of contents depth, repeated and colliding headings |
 | [First run](nested/setup/first-run.md) | A page two directories deep, and links out of it |
+| [Ordering](nested/setup/ordering.md) | A page ordered ahead of its sibling by frontmatter order |
 
 ## How to use it
 
