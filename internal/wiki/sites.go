@@ -39,8 +39,18 @@ func (r *Renderer) siteCrumb(n *siteNode) treeCrumb {
 // index.md, a bundle's home page. A group directory holds only sub-directories
 // and optional metadata (.meta.json, README.md), so it has none.
 func isWikiRoot(dir string) bool {
-	st, err := os.Stat(filepath.Join(dir, "index.md"))
-	return err == nil && !st.IsDir()
+	return isRegularInside(dir, "index.md")
+}
+
+// isRegularInside reports whether name is a regular file inside root, without
+// following a symlink whose target leaves root.
+func isRegularInside(root, name string) bool {
+	p := filepath.Join(root, name)
+	if !insideRoot(root, p) {
+		return false
+	}
+	info, err := os.Stat(p)
+	return err == nil && info.Mode().IsRegular()
 }
 
 // scanSites builds the tree under dir. A wiki is not descended into: its
@@ -361,6 +371,7 @@ func (r *Renderer) renderSite(root string, n *siteNode, trail []treeCrumb) (int,
 	}
 	r.titleWarnings = append(r.titleWarnings, sub.TitleWarnings()...)
 	r.galleryWarnings = append(r.galleryWarnings, sub.GalleryWarnings()...)
+	r.frontmatterWarnings = append(r.frontmatterWarnings, sub.FrontmatterWarnings()...)
 	// The wiki rendered, so its pages and entries merge into the tree's
 	// aggregate index, labelled with the wiki they came from. renderSites
 	// visits the wikis in sorted rel order, and this preserves that order. A
@@ -637,14 +648,16 @@ func (r *Renderer) catalogHTML(n *siteNode, title, desc, body string, trail []tr
 // the directory name. The tree root takes the configured title, since it has no
 // directory name of its own.
 func (r *Renderer) siteMeta(n *siteNode) (title, desc string) {
-	if m, ok := readMetaJSON(filepath.Join(n.abs, ".meta.json")); ok {
-		title, desc = m.Title, m.Description
+	if isRegularInside(n.abs, ".meta.json") {
+		if m, ok := readMetaJSON(filepath.Join(n.abs, ".meta.json")); ok {
+			title, desc = m.Title, m.Description
+		}
 	}
-	if title == "" && n.wiki {
+	if title == "" && n.wiki && isRegularInside(n.abs, "index.md") {
 		fm, _ := splitFrontmatter(readFile(filepath.Join(n.abs, "index.md")))
 		title, desc = firstNonEmpty(title, fm.Title), firstNonEmpty(desc, fm.Description)
 	}
-	if title == "" {
+	if title == "" && isRegularInside(n.abs, "README.md") {
 		t, d := readREADME(filepath.Join(n.abs, "README.md"))
 		title, desc = t, firstNonEmpty(desc, d)
 	}

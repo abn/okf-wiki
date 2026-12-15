@@ -117,8 +117,7 @@ func (r *Renderer) RenderTagPage(t tagListing, all []tagListing) (string, error)
 // tagPageBody builds a tag page: co-occurring tags, grouping and deprecated
 // controls, the grouped listing, the full tag catalogue, and the script that
 // drives the controls. Only information the bundle actually carries is
-// rendered: trust tiers, dates and sort orders need frontmatter no page here
-// is required to have, so they are absent rather than guessed.
+// rendered; absent fields are omitted rather than guessed.
 func (r *Renderer) tagPageBody(t tagListing, all []tagListing, dep int, now time.Time) string {
 	var b strings.Builder
 	base := r.urlBase()
@@ -235,7 +234,7 @@ func (r *Renderer) tagRow(b *strings.Builder, p Page, sec, base, self string, no
 	}
 	b.WriteString(">\n")
 	fmt.Fprintf(b, `<div class="tag-row-head"><a href="%s%s.html">%s</a>`,
-		base, p.Slug, template.HTMLEscapeString(title))
+		base, encodeURIPath(p.Slug), template.HTMLEscapeString(title))
 	b.WriteString(`<span class="tag-badges">`)
 	if p.Type != "" {
 		fmt.Fprintf(b, `<span class="chip">%s</span>`, template.HTMLEscapeString(p.Type))
@@ -245,8 +244,20 @@ func (r *Renderer) tagRow(b *strings.Builder, p Page, sec, base, self string, no
 		b.WriteString(`<span class="chip">Deprecated</span>`)
 	case p.Status == "draft":
 		b.WriteString(`<span class="chip">Draft</span>`)
-	case stale(p.StaleAfter, now):
+	case p.Status != "" && p.Status != "stable":
+		fmt.Fprintf(b, `<span class="chip">%s</span>`, template.HTMLEscapeString(p.Status))
+	}
+	switch staleStatus(p.StaleAfter, now) {
+	case staleExpired:
 		b.WriteString(`<span class="chip">Stale</span>`)
+	case staleMalformed:
+		fmt.Fprintf(b, `<span class="chip" title="stale_after: %s">Malformed stale_after</span>`,
+			template.HTMLEscapeString(p.StaleAfter))
+	}
+	if p.TrustTier == trustHuman {
+		b.WriteString(`<span class="chip">Human-reviewed</span>`)
+	} else if p.TrustTier == trustMachine {
+		b.WriteString(`<span class="chip">Machine-confirmed</span>`)
 	}
 	b.WriteString(`</span></div>` + "\n")
 	if d := strings.TrimSpace(p.Description); d != "" {
@@ -376,17 +387,10 @@ func (r *Renderer) logKindTags(all []tagListing) map[string]bool {
 	return out
 }
 
-// stale reports whether a stale_after instant has passed. Absent or
-// unparsable means not stale; the badge simply never renders.
+// stale reports whether a stale_after value is not fresh. A malformed value is
+// never treated as fresh, matching the OKF v0.3 consumer rule.
 func stale(after string, now time.Time) bool {
-	if after == "" {
-		return false
-	}
-	t, err := time.Parse(time.RFC3339, after)
-	if err != nil {
-		return false
-	}
-	return !t.After(now)
+	return staleStatus(after, now) != staleFresh
 }
 
 // tagScript drives the grouping and deprecated toggles by reordering and

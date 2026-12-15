@@ -5,10 +5,10 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
 
 // agentVersion is the schema version of pages.json. It is separate from the
@@ -21,6 +21,10 @@ const agentVersion = 1
 // text, so it stays small beside the search and graph catalogues.
 type AgentManifest struct {
 	Version     int         `json:"version"`
+	OKFVersion  string      `json:"okfVersion,omitempty"`
+	Title       string      `json:"title,omitempty"`
+	Description string      `json:"description,omitempty"`
+	License     string      `json:"license,omitempty"`
 	GeneratedAt string      `json:"generatedAt,omitempty"`
 	Pages       []AgentPage `json:"pages"`
 }
@@ -30,21 +34,28 @@ type AgentManifest struct {
 // relative offline. ID is the same page node ID the graph uses, namespaced only
 // in a tree's aggregate.
 type AgentPage struct {
-	ID          string         `json:"id"`
-	Title       string         `json:"title"`
-	Description string         `json:"description,omitempty"`
-	URL         string         `json:"url"`
-	MarkdownURL string         `json:"markdownUrl"`
-	Section     string         `json:"section,omitempty"`
-	Site        string         `json:"site,omitempty"`
-	SiteKey     string         `json:"siteKey,omitempty"`
-	Type        string         `json:"type,omitempty"`
-	Status      string         `json:"status,omitempty"`
-	Tags        []string       `json:"tags,omitempty"`
-	GeneratedAt string         `json:"generatedAt,omitempty"`
-	StaleAfter  string         `json:"staleAfter,omitempty"`
-	ContentHash string         `json:"contentHash,omitempty"`
-	Headings    []AgentHeading `json:"headings,omitempty"`
+	ID           string               `json:"id"`
+	Title        string               `json:"title"`
+	Description  string               `json:"description,omitempty"`
+	URL          string               `json:"url"`
+	MarkdownURL  string               `json:"markdownUrl"`
+	Section      string               `json:"section,omitempty"`
+	Site         string               `json:"site,omitempty"`
+	SiteKey      string               `json:"siteKey,omitempty"`
+	Type         string               `json:"type,omitempty"`
+	Status       string               `json:"status,omitempty"`
+	Resource     string               `json:"resource,omitempty"`
+	SupersededBy string               `json:"supersededBy,omitempty"`
+	Tags         []string             `json:"tags,omitempty"`
+	GeneratedAt  string               `json:"generatedAt,omitempty"`
+	GeneratedBy  string               `json:"generatedBy,omitempty"`
+	StaleAfter   string               `json:"staleAfter,omitempty"`
+	Trust        string               `json:"trust,omitempty"`
+	Verified     []Verification       `json:"verified,omitempty"`
+	Sources      []Source             `json:"sources,omitempty"`
+	Contract     *ComputationContract `json:"contract,omitempty"`
+	ContentHash  string               `json:"contentHash,omitempty"`
+	Headings     []AgentHeading       `json:"headings,omitempty"`
 }
 
 // AgentHeading is one addressable heading in a page. ID is the rendered anchor,
@@ -88,21 +99,36 @@ func (r *Renderer) agentPagesAt(base string) []AgentPage {
 			if p.Synthetic {
 				continue
 			}
-			pages = append(pages, AgentPage{
-				ID:          pageNodeID(p.Slug),
-				Title:       pageTitle(p),
-				Description: p.Description,
-				URL:         base + p.Slug + ".html",
-				MarkdownURL: base + p.Slug + ".md",
-				Section:     sectionHeading(s),
-				Type:        p.Type,
-				Status:      p.Status,
-				Tags:        p.Tags,
-				GeneratedAt: p.GeneratedAt,
-				StaleAfter:  p.StaleAfter,
-				ContentHash: p.sourceHash,
-				Headings:    agentHeadings(p),
-			})
+			entry := AgentPage{
+				ID:           pageNodeID(p.Slug),
+				Title:        pageTitle(p),
+				Description:  p.Description,
+				URL:          base + encodeURIPath(p.Slug) + ".html",
+				MarkdownURL:  base + encodeURIPath(p.Slug) + ".md",
+				Section:      sectionHeading(s),
+				Type:         p.Type,
+				Status:       p.Status,
+				Resource:     p.Resource,
+				SupersededBy: p.SupersededBy,
+				Tags:         p.Tags,
+				GeneratedAt:  p.GeneratedAt,
+				GeneratedBy:  p.GeneratedBy,
+				StaleAfter:   p.StaleAfter,
+				Trust:        p.TrustTier,
+				ContentHash:  p.sourceHash,
+				Headings:     agentHeadings(p),
+			}
+			if len(p.Verified) > 0 {
+				entry.Verified = p.Verified
+			}
+			if len(p.Sources) > 0 {
+				entry.Sources = p.Sources
+			}
+			if !p.Contract.Empty() {
+				contract := p.Contract
+				entry.Contract = &contract
+			}
+			pages = append(pages, entry)
 		}
 	}
 	return pages
@@ -126,15 +152,23 @@ func agentHeadings(p Page) []AgentHeading {
 
 // AgentJSON returns the compact pages.json manifest.
 func (r *Renderer) AgentJSON() ([]byte, error) {
-	return agentJSON(r.AgentPages(), r.generatedAt)
+	title, description := r.siteTitle, r.siteDescription
+	if title == "" {
+		title = r.cfg.Brand.Title
+	}
+	return r.manifestJSON(r.AgentPages(), title, description, r.generatedAt)
 }
 
-func agentJSON(pages []AgentPage, generatedAt string) ([]byte, error) {
+func (r *Renderer) manifestJSON(pages []AgentPage, title, description, generatedAt string) ([]byte, error) {
 	if pages == nil {
 		pages = []AgentPage{}
 	}
 	return json.Marshal(AgentManifest{
 		Version:     agentVersion,
+		OKFVersion:  r.okfVersion,
+		Title:       title,
+		Description: description,
+		License:     r.bundleLicense,
 		GeneratedAt: generatedAt,
 		Pages:       pages,
 	})
@@ -180,16 +214,16 @@ func writeAgentHeader(b *strings.Builder, title, description string) {
 
 // writeAgentFiles writes pages.json and llms.txt into one wiki directory. Every
 // wiki of a tree writes its own, so a client can be pointed at one wiki.
-func writeAgentFiles(dir, title, description, generatedAt string, pages []AgentPage) error {
-	if err := writeAgentManifest(dir, generatedAt, pages); err != nil {
+func (r *Renderer) writeAgentFiles(dir, title, description, generatedAt string, pages []AgentPage) error {
+	if err := r.writeAgentManifest(dir, title, description, generatedAt, pages); err != nil {
 		return err
 	}
 	return writeAgentLLMS(dir, agentLLMS(title, description, pages))
 }
 
 // writeAgentManifest writes pages.json: the page table without page text.
-func writeAgentManifest(dir, generatedAt string, pages []AgentPage) error {
-	manifest, err := agentJSON(pages, generatedAt)
+func (r *Renderer) writeAgentManifest(dir, title, description, generatedAt string, pages []AgentPage) error {
+	manifest, err := r.manifestJSON(pages, title, description, generatedAt)
 	if err != nil {
 		return err
 	}
@@ -231,7 +265,8 @@ func agentTreeLLMS(title, description string, sites []agentSiteLink) string {
 		if desc := oneLine(s.Description); desc != "" {
 			note = desc + " (" + count + ")"
 		}
-		fmt.Fprintf(&b, "- [%s](%s): %s\n", escapeLinkText(s.Title), escapeLinkDestination(s.Rel+"/llms.txt"), note)
+		dest := escapeLinkDestination(encodeURIPath(s.Rel + "/llms.txt"))
+		fmt.Fprintf(&b, "- [%s](%s): %s\n", escapeLinkText(s.Title), dest, note)
 	}
 	return b.String()
 }
@@ -244,7 +279,7 @@ func (r *Renderer) writeTreeAgentFiles(out string, root *siteNode) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	if err := writeAgentManifest(dir, r.generatedAt, r.aggregatedPages); err != nil {
+	if err := r.writeAgentManifest(dir, title, description, r.generatedAt, r.aggregatedPages); err != nil {
 		return err
 	}
 	if err := writeAgentLLMS(dir, agentTreeLLMS(title, description, r.treeSites)); err != nil {
@@ -276,11 +311,29 @@ func oneLine(s string) string {
 }
 
 func escapeLinkDestination(s string) string {
-	parts := strings.Split(s, "/")
-	for i := range parts {
-		parts[i] = url.PathEscape(parts[i])
+	var b strings.Builder
+	for i := 0; i < len(s); {
+		if s[i] == '%' && i+2 < len(s) && isHexDigit(s[i+1]) && isHexDigit(s[i+2]) {
+			b.WriteString(s[i : i+3])
+			i += 3
+			continue
+		}
+		r, size := utf8.DecodeRuneInString(s[i:])
+		if r == ' ' || r == '%' || r == '(' || r == ')' || r == '<' || r == '>' ||
+			r == '"' || r == '\\' || r < 0x20 || r == 0x7f {
+			for _, c := range []byte(string(r)) {
+				fmt.Fprintf(&b, "%%%02X", c)
+			}
+		} else {
+			b.WriteRune(r)
+		}
+		i += size
 	}
-	return strings.Join(parts, "/")
+	return b.String()
+}
+
+func isHexDigit(c byte) bool {
+	return c >= '0' && c <= '9' || c >= 'a' && c <= 'f' || c >= 'A' && c <= 'F'
 }
 
 func escapeLinkText(s string) string {

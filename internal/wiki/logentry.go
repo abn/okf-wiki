@@ -160,12 +160,12 @@ func (r *Renderer) logPrevNextHTML(older, newer *datedLogEntry) string {
 	b.WriteString(`<nav class="prevnext prevnext-log" aria-label="More in the change log">`)
 	if older != nil {
 		fmt.Fprintf(&b, `<a class="prevnext-card prevnext-prev" href="%s" rel="prev"><span class="prevnext-dir">%sOlder%s%s</span><span class="prevnext-title">%s</span></a>`,
-			r.urlBase()+older.page.Slug+".html", prevnextArrowLeft, sep,
+			r.urlBase()+encodeURIPath(older.page.Slug)+".html", prevnextArrowLeft, sep,
 			logTimeHTML("", older.date, lang, true), template.HTMLEscapeString(title(older.page)))
 	}
 	if newer != nil {
 		fmt.Fprintf(&b, `<a class="prevnext-card prevnext-next" href="%s" rel="next"><span class="prevnext-dir">Newer%s%s%s</span><span class="prevnext-title">%s</span></a>`,
-			r.urlBase()+newer.page.Slug+".html", sep,
+			r.urlBase()+encodeURIPath(newer.page.Slug)+".html", sep,
 			logTimeHTML("", newer.date, lang, true), prevnextArrowRight, template.HTMLEscapeString(title(newer.page)))
 	}
 	b.WriteString(`</nav>`)

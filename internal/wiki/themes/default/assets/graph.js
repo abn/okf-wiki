@@ -200,7 +200,7 @@
     var what = n.kind === 'tag' ? 'tag' : n.stub ? 'missing page' : 'page';
     var links = 0;
     (state.adj[n.id] || []).forEach(function (link) {
-      if (link.kind === 'link') links += 1;
+      if (link.kind === 'link' || link.kind === 'path') links += 1;
     });
     var bits = [n.short, what];
     if (n.type) bits.push(n.type);
@@ -907,6 +907,7 @@
       var action = document.createElement('span');
       action.className = 'graph-list-edge-action';
       action.textContent = edge.kind === 'tag' ? 'tagged'
+        : edge.kind === 'path' ? 'references'
         : (state.siteMap && edge.count ? 'connects' : 'links to');
       var to = document.createElement('span');
       to.className = 'graph-list-edge-node';
@@ -915,6 +916,7 @@
       var type = document.createElement('span');
       type.className = 'graph-list-edge-kind';
       type.textContent = cross ? 'cross-wiki' : edge.kind;
+      if (edge.kind === 'path' && edge.field) type.textContent += ' ' + edge.field;
       if (state.siteMap && edge.count) type.textContent += ' \u00d7' + edge.count;
       else if (edge.count > 1) type.textContent += ' \u00d7' + edge.count;
       item.appendChild(from);
@@ -1305,7 +1307,8 @@
       state.allEdges.push({
         from: from,
         to: to,
-        kind: e.kind === 'tag' ? 'tag' : e.kind === 'previous' ? 'previous' : e.kind === 'next' ? 'next' : 'link',
+        kind: e.kind === 'tag' ? 'tag' : e.kind === 'previous' ? 'previous' : e.kind === 'next' ? 'next' : e.kind === 'path' ? 'path' : 'link',
+        field: e.field ? String(e.field) : '',
         anchor: e.anchor ? String(e.anchor) : '',
         text: e.text ? String(e.text) : ''
       });
@@ -1389,11 +1392,11 @@
       visible[n.id] = true;
     });
     // Previous and next are catalogue edges for navigation and agent tools.
-    // The drawing stays links and tags, so page order does not add another 2n
-    // springs or a second set of lines.
+    // The drawing stays links, path fields and tags, so page order does not add
+    // another 2n springs or a second set of lines.
     state.edges = state.allEdges.filter(function (e) {
       return visible[e.from.id] && visible[e.to.id] &&
-        (e.kind === 'link' || e.kind === 'tag');
+        (e.kind === 'link' || e.kind === 'path' || e.kind === 'tag');
     });
     state.edges.forEach(function (e) {
       e.from.degree += 1;
@@ -1463,14 +1466,14 @@
     else if (pages[0]) pathTo.value = pages[0].id;
   }
 
-  // Path finding uses the rendered link edges, undirected, so a page's outgoing
-  // and incoming links both lead to a neighbour. Tags are hubs rather than
-  // content, so they do not make a page-to-page path by themselves.
+  // Path finding uses link and path-field edges, undirected, so a page's
+  // outgoing and incoming references both lead to a neighbour. Tags are hubs
+  // rather than content, so they do not make a page-to-page path by themselves.
   function shortestPath(fromID, toID) {
     if (fromID === toID) return { nodes: [state.nodeByID[fromID]], edges: [] };
     var adjacency = Object.create(null);
     state.edges.forEach(function (e) {
-      if (e.kind !== 'link') return;
+      if (e.kind !== 'link' && e.kind !== 'path') return;
       (adjacency[e.from.id] || (adjacency[e.from.id] = [])).push({ edge: e, peer: e.to.id });
       (adjacency[e.to.id] || (adjacency[e.to.id] = [])).push({ edge: e, peer: e.from.id });
     });
@@ -3035,7 +3038,7 @@
         list.push(entry);
       }
       entry.dirs[link.dir] = true;
-      if (link.kind !== 'link') return;
+      if (link.kind !== 'link' && link.kind !== 'path') return;
       entry.links += 1;
       if (link.dir === 'in') linksIn += 1;
       else linksOut += 1;

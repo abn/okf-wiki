@@ -1,4 +1,4 @@
-// Command okf-wiki renders an Open Knowledge Format (OKF v0.2) bundle into a
+// Command okf-wiki renders an Open Knowledge Format (OKF v0.3) bundle into a
 // branded, searchable static wiki and serves it locally. It is designed to run
 // either directly or as a container: point it at a mounted content directory and
 // it renders and serves the whole bundle.
@@ -222,6 +222,7 @@ func reRender(cfg wiki.Config) error {
 		reportSkipped(r)
 		reportTitleWarnings(os.Stderr, r)
 		reportGalleryWarnings(os.Stderr, r)
+		reportFrontmatterWarnings(os.Stderr, r)
 		return err
 	}
 	if err := r.RenderAll(cfg.Out); err != nil {
@@ -229,6 +230,7 @@ func reRender(cfg wiki.Config) error {
 	}
 	reportTitleWarnings(os.Stderr, r)
 	reportGalleryWarnings(os.Stderr, r)
+	reportFrontmatterWarnings(os.Stderr, r)
 	return nil
 }
 
@@ -263,6 +265,26 @@ func reportGalleryWarnings(w io.Writer, r *wiki.Renderer) {
 				fmt.Fprintln(w, "okf-wiki: warning: 1 more gallery item could not be honoured")
 			} else {
 				fmt.Fprintf(w, "okf-wiki: warning: %d more gallery items could not be honoured\n", remaining)
+			}
+			return
+		}
+		fmt.Fprintf(w, "okf-wiki: warning: page %s: %s\n", warning.Page, warning.Detail)
+	}
+}
+
+const frontmatterWarningShown = 10
+
+// reportFrontmatterWarnings names the frontmatter entries and fields ignored
+// because they have an invalid shape or lack a required key.
+func reportFrontmatterWarnings(w io.Writer, r *wiki.Renderer) {
+	warnings := r.FrontmatterWarnings()
+	for i, warning := range warnings {
+		if i == frontmatterWarningShown {
+			remaining := len(warnings) - frontmatterWarningShown
+			if remaining == 1 {
+				fmt.Fprintln(w, "okf-wiki: warning: 1 more frontmatter entry was ignored")
+			} else {
+				fmt.Fprintf(w, "okf-wiki: warning: %d more frontmatter entries were ignored\n", remaining)
 			}
 			return
 		}
@@ -358,6 +380,7 @@ func doRender(cfg *wiki.Config) error {
 		reportSkipped(r)
 		reportTitleWarnings(os.Stderr, r)
 		reportGalleryWarnings(os.Stderr, r)
+		reportFrontmatterWarnings(os.Stderr, r)
 		return nil
 	}
 	if err := r.RenderAll(cfg.Out); err != nil {
@@ -371,6 +394,7 @@ func doRender(cfg *wiki.Config) error {
 	fmt.Printf("okf-wiki: theme %s %s (%s), base %s\n", theme.Name, theme.Version, theme.Source, cfg.Base)
 	reportTitleWarnings(os.Stderr, r)
 	reportGalleryWarnings(os.Stderr, r)
+	reportFrontmatterWarnings(os.Stderr, r)
 	return nil
 }
 

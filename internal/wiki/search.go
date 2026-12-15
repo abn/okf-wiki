@@ -237,7 +237,7 @@ func (r *Renderer) BuildSearchIndex() SearchIndex {
 	for _, s := range r.sections {
 		secTitle := sectionHeading(s)
 		for _, p := range s.Pages {
-			pageURL := r.urlBase() + p.Slug + ".html"
+			pageURL := r.urlBase() + encodeURIPath(p.Slug) + ".html"
 			docTitle := pageTitle(p)
 			page := len(index.Pages)
 			row := SearchPage{ID: pageNodeID(p.Slug), URL: pageURL, Title: docTitle}
