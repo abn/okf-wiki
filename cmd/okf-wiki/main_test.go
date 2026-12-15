@@ -1,6 +1,7 @@
 package main
 
 import (
+	"encoding/json"
 	"flag"
 	"fmt"
 	"os"
@@ -145,6 +146,57 @@ func TestReorderArgs(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// clearWikiEnv removes OKF_WIKI_* variables for one test and restores them
+// afterwards.
+func clearWikiEnv(t *testing.T) {
+	t.Helper()
+	for _, entry := range os.Environ() {
+		key, old, _ := strings.Cut(entry, "=")
+		if !strings.HasPrefix(key, "OKF_WIKI_") {
+			continue
+		}
+		if err := os.Unsetenv(key); err != nil {
+			t.Fatal(err)
+		}
+		restoreKey, restoreValue := key, old
+		t.Cleanup(func() { _ = os.Setenv(restoreKey, restoreValue) })
+	}
+}
+
+// The flags follow both positional paths and must still win.
+func TestRenderFlagsAfterPositionalPaths(t *testing.T) {
+	clearWikiEnv(t)
+	content := t.TempDir()
+	if err := os.WriteFile(filepath.Join(content, "index.md"), []byte("---\ntitle: Home\n---\n# Home\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	theme := t.TempDir()
+	if err := os.WriteFile(filepath.Join(theme, "theme.json"), []byte(`{"name":"custom","version":"1"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	out := t.TempDir()
+
+	runRender([]string{content, out, "--theme", theme, "--base", "/demo/"})
+
+	site := filepath.Join(out, "demo")
+	if _, err := os.Stat(filepath.Join(site, "index.html")); err != nil {
+		t.Fatalf("--base after positional paths was ignored: %v", err)
+	}
+	raw, err := os.ReadFile(filepath.Join(site, "theme.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var manifest struct {
+		Name string `json:"name"`
+	}
+	if err := json.Unmarshal(raw, &manifest); err != nil {
+		t.Fatal(err)
+	}
+	if manifest.Name != "custom" {
+		t.Errorf("theme = %q, want the theme named by --theme after the positional paths", manifest.Name)
 	}
 }
 
