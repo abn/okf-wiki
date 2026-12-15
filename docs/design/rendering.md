@@ -43,7 +43,9 @@ flowchart LR
    the row fits one line at any rail width. A section with no `index.md` is plain
    text rather than a link, in the rail and in the breadcrumb. `nav` in a page's
    frontmatter overrides the label the rail shows, for a body title too long for
-   the rail.
+   the rail. `order`, an integer, places a page within its section: lower values
+   come first, pages without one follow in the section's usual order, equal
+   values fall back to that order, and the section's `index.md` stays first.
    Markdown is collected at any depth. Files
    and directories whose name begins with a dot are skipped, so a bundle that is
    also a working tree does not render its own `.git`.
