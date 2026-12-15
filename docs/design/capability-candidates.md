@@ -9,9 +9,11 @@ tags: [design, roadmap, agents, health]
 
 This is a working list, like [Graph evolution](graph-evolution.md), not a decided
 design. One item has shipped: page planning, as `okf-wiki similar` and the MCP
-`suggest_pages` tool. The rest records what the LLM Wiki pattern and the projects
-built on it suggest that okf-wiki should consider, what the evidence for each one
-is, and how small the first version could be.
+`suggest_pages` tool. The OKF v0.3 work publishes `sources`, `verified`, the
+trust tier and the Attested Computation contract in `pages.json`; validator
+findings and page-level health checks remain. The rest records what the LLM Wiki
+pattern and the projects built on it suggest that okf-wiki should consider, what
+the evidence for each one is, and how small the first version could be.
 
 The pattern itself is assessed in the investigations wiki, under
 `research/investigations/methods/llm-wiki/`. The finding that matters for this
@@ -65,20 +67,20 @@ would ship, not the whole idea.
 
 ### 1. Citation surface
 
-The manifest already carries a content hash per page. What it does not carry is
-what the page is built on. OKF v0.2 has the fields for it: a page names its
-sources in frontmatter, stamps `verified`, and cites them by footnote in the
-body. The `okf` CLI already validates the footnote definitions and reports a
-dangling marker, an unreferenced definition and an unmatched pair.
+The manifest carries a content hash per page, and for OKF v0.3 it also carries
+`sources`, `verified`, `generated`, the trust tier and the Attested Computation
+contract. A page names its sources in frontmatter, stamps `verified`, and cites
+them by footnote in the body. The `okf` CLI already validates the footnote
+definitions and reports a dangling marker, an unreferenced definition and an
+unmatched pair.
 
-None of that reaches the render. `okf-wiki render` does not run the validator
-and `pages.json` does not carry `sources` or `verified`, so an agent reading the
-manifest cannot tell a cited page from an uncited one, and a bundle served
-without a separate check can hold a page whose evidence does not resolve.
+What remains is validator output: `okf-wiki render` does not run the validator,
+so a bundle served without a separate check can still hold a page whose evidence
+does not resolve.
 
 The work here is to consume, not to rebuild: run the checks a render can afford,
-carry `sources`, `verified` and the finding list into the manifest, and let a
-reader ask which claim rests on which source.
+carry the finding list into the manifest, and let a reader ask which claim rests
+on which source.
 
 ### 2. Wiki health
 
@@ -227,7 +229,8 @@ The first slice shipped first, because it changes what a writer does on every
 capture rather than reporting on it afterwards.
 
 1. Page planning. Shipped as `similar` and `suggest_pages`.
-2. Citation surface, because every check below reads it.
+2. Citation surface. Provenance and trust fields now travel in `pages.json`;
+   validator findings remain.
 3. Wiki health, on top of the citation data.
 4. Retrieval receipts, small and independent.
 5. Rules at the point of use, once the type vocabulary settles.

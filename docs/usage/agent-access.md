@@ -17,10 +17,10 @@ serve them over MCP.
 | File | What it gives an agent |
 | :--- | :--- |
 | `llms.txt` | A short, sectioned index of pages with links to their Markdown. |
-| `pages.json` | Title, description, IDs, URLs, tags, hashes and heading anchors. |
+| `pages.json` | Bundle metadata, page titles, IDs, URLs, tags, trust, sources, contract, hashes and heading anchors. |
 | Markdown sources | The page text beside the rendered HTML. |
 | `search-index.json` and `search-content.json` | The browser search catalogue. |
-| `graph.json` | Pages, tags, links and page-order edges. |
+| `graph.json` | Pages, tags, links, path-field edges and page-order edges. |
 | `changes.json` | Pages added, changed or removed in the latest render. |
 | `health.json` | Broken links, orphans, tag-only pages, cycles, stale pages and hubs. |
 
@@ -38,9 +38,10 @@ curl -s https://docs.example.com/wiki/pages.json
 ```
 
 `llms.txt` is enough to choose a page by title. `pages.json` is better when the
-agent needs IDs, tags, status, dates, hashes or heading anchors. Each page
-entry names both `url` and `markdownUrl`. Fetch `markdownUrl` for the source and
-`url#anchor` for a rendered section.
+agent needs IDs, tags, status, trust tier, sources, the Attested Computation
+contract, dates, hashes or heading anchors. Each page entry names both `url`
+and `markdownUrl`. Fetch `markdownUrl` for the source and `url#anchor` for a
+rendered section.
 
 A page hash changes when its source changes, so a cache can re-read only pages
 whose `contentHash` moved.

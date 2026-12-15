@@ -9,10 +9,10 @@ tags: [reference, graph, schema]
 
 Every render writes `graph.json` beside the search catalogue. It is the
 structural graph of the bundle: one node per page and per tag, one edge per
-in-bundle Markdown link and per frontmatter tag. In a tree, a relative Markdown
-link that climbs to a sibling wiki adds an edge to the aggregate only. It is
-derived from the files alone, so two renders of an unchanged bundle produce the
-same bytes.
+in-bundle Markdown link, per frontmatter tag and per frontmatter path field that
+resolves to a concept. In a tree, a relative Markdown link that climbs to a
+sibling wiki adds an edge to the aggregate only. It is derived from the files
+alone, so two renders of an unchanged bundle produce the same bytes.
 
 ## Where it is written
 
@@ -57,7 +57,8 @@ link is visible in the catalogue instead of disappearing from it.
 | Field | Meaning |
 | :--- | :--- |
 | `from`, `to` | node IDs |
-| `kind` | `link`, `tag`, `previous` or `next` |
+| `kind` | `link`, `tag`, `path`, `previous` or `next` |
+| `field` | the frontmatter path field name, on `path` edges |
 | `anchor` | the heading anchor of the section the link sits in |
 | `text` | the link text |
 
@@ -73,6 +74,12 @@ tree, points at an asset, or is external is not one, because the catalogue
 follows what the renderer can serve: an escaping link is a `/repo/` target at
 most, and an asset has no page node to point at. Page order adds the
 `previous` and `next` edges separately.
+
+A `path` edge comes from a frontmatter path field that resolves to a concept in
+the bundle: `resource`, `sources[].resource`, `superseded_by`, `computation`,
+`executor.resource` or `attester.resource`. Its `field` names the field it came
+from. A path field that leaves the bundle, names an asset, or does not resolve
+to a concept adds no edge and no stub.
 
 ## Example
 
@@ -109,9 +116,10 @@ most, and an asset has no page node to point at. Page order adds the
 ## What it does not carry
 
 Page text, embeddings and source records. The catalogue is the structural layer,
-kept deterministic and small. The search catalogue already carries the text, and
-a semantic layer would be a separate artifact with its own provenance rather
-than a second meaning for this one.
+kept deterministic and small. The search catalogue carries the text, the agent
+manifest carries source and trust metadata, and a semantic layer would be a
+separate artifact with its own provenance rather than a second meaning for this
+one.
 
 ## The browser view
 

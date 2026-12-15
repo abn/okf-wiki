@@ -4,7 +4,7 @@ Committed entrypoint for humans and agents working in this repository.
 
 ## Project
 
-okf-wiki renders an OKF v0.2 bundle into a static, branded, searchable wiki and
+okf-wiki renders an OKF v0.3 bundle into a static, branded, searchable wiki and
 serves it, as a binary or a container. The design lives in
 [`docs/`](docs/index.md); start at [`docs/overview.md`](docs/overview.md).
 

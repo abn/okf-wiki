@@ -33,7 +33,7 @@
 
 okf-wiki is for teams that keep docs in Git and want them browsable,
 searchable, and shareable without adopting a docs platform or a per-project
-build pipeline. It reads an OKF v0.2 bundle, writes a static site, and serves
+build pipeline. It reads an OKF v0.3 bundle, writes a static site, and serves
 it. No editor, no database, no auth; the Markdown stays the source of truth.
 
 ## Highlights

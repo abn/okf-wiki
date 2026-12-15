@@ -48,14 +48,25 @@ flowchart LR
    values fall back to that order, and the section's `index.md` stays first.
    Markdown is collected at any depth. Files
    and directories whose name begins with a dot are skipped, so a bundle that is
-   also a working tree does not render its own `.git`.
-2. **Parse.** Each file is split into frontmatter and body. The body is parsed
-   with goldmark (CommonMark plus tables, task lists, footnotes). Heading ids
-   are assigned from the heading text and made unique within the page. An on-page
-   table of contents collects level two only, though every body heading from
-   level two down still gets an id and a `#` permalink on hover. A page with
-   fewer than two such headings gets no table of contents, since one entry would
-   only repeat that heading.
+   also a working tree does not render its own `.git`. A symlink whose target
+   leaves the content root is ignored, for both pages and assets. A non-reserved
+   Markdown file with no frontmatter or no `type` is not an OKF concept and is
+   skipped, so a bundle may keep `README.md`, `AGENTS.md` or `SKILL.md` beside
+   its concepts. `index.md` and `log.md` stay reserved and still render as wiki
+   navigation and history pages. The bundle-root `index.md` frontmatter supplies
+   `okf_version`, `title`, `description` and `license` to the render and the
+   agent manifest.
+2. **Parse.** Each file is split into frontmatter and body. The frontmatter
+   accepts the OKF v0.3 value shapes: null, empty and singleton list values,
+   single mappings for list entries, and scalar tags that stay one tag. An entry
+   missing a required key is ignored and named in a render warning; unknown
+   keys at any level are ignored. The body is parsed with goldmark (CommonMark
+   plus tables, task lists, footnotes). Heading ids are assigned from the
+   heading text and made unique within the page. An on-page table of contents
+   collects level two only, though every body heading from level two down still
+   gets an id and a `#` permalink on hover. A page with fewer than two such
+   headings gets no table of contents, since one entry would only repeat that
+   heading.
 3. **Transform.** Fenced code is highlighted with Chroma into `pre.code.chroma`,
    with a `language-*` class naming the language. A fence with no language is
    escaped into `pre.code` and left unhighlighted. GitHub alert blockquotes
@@ -265,11 +276,18 @@ a theme change reach the browser. See
 
 A link that stays inside the bundle becomes a link to the rendered page. It may
 be written relative to the page, `../design/rendering.md`, or from the bundle
-root, `/design/rendering.md`. The root form is preferred, because it does not
-move when the page does. A link to a file that is not Markdown, such as an image,
-becomes a link to that file: every non-Markdown file in the bundle is copied into
-the site under the same path, so an asset resolves the way a page does. Dotfiles
-and dot-directories are not copied.
+root, `/design/rendering.md`. URI path escapes such as `%20` are decoded while
+resolving the target and encoded when written into the page. A link to a file
+that is not Markdown, such as an image, becomes a link to that file: every
+non-Markdown file in the bundle is copied into the site under the same path, so
+an asset resolves the way a page does. Dotfiles and dot-directories are not
+copied.
+
+Frontmatter path fields use the same resolution rule. A bundle declaring
+`okf_version` 0.2 or earlier, or no version, retries a bare path field from the
+bundle root when the file-relative target does not exist; a v0.3 bundle does
+not. Path fields that resolve to a concept become path edges in the graph
+catalogue.
 
 A link that escapes the bundle (for example `../../roles/x.yml`) becomes a
 `/repo/...` link when `--repo` is set, served from a read-only mount of the
@@ -289,9 +307,14 @@ the full catalogue at the bottom. Its listing groups pages by section, with a
 control to flatten the groups and one to show deprecated pages, which are
 hidden otherwise. Each row carries the title, the type, the description, the
 concept path, and the page's other tags. Status badges render from data the
-bundle actually carries: draft and deprecated from `status`, stale from
-`stale_after`. Trust tiers and dates need `verified` and `generated`
-frontmatter no page is required to have, so the page does not guess them.
+bundle actually carries: draft and deprecated from `status`, any unknown
+`status` value shown raw, stale from `stale_after`, and a malformed
+`stale_after` marked as such rather than treated as fresh. A page whose
+`verified` events are current against `generated.at` shows its trust tier: a
+`human:` event earns Human-reviewed and other actors Machine-confirmed. Older
+verification events stay in the source but do not raise the tier. A deprecated
+page links its replacement when `superseded_by` resolves, and an Attested
+Computation missing `runtime` or `attester.resource` is marked Not attestable.
 
 Some tags label a kind of change rather than a topic: `log`, `update` or
 `fix` on change log entries. They are detected rather than declared: a tag
@@ -333,10 +356,12 @@ to `id`, so an entry is never an empty link.
 
 `author` and `last_modified` are optional signals, and an absolute URL adds its
 host. The list shows host, author, then date, and omits whatever is absent
-rather than leaving a blank. An RFC 3339 `last_modified` is reformatted for
-reading; anything else is shown as written, so a malformed date is visible
-rather than silently missing. `usage_count` from the OKF source family is
-accepted and not rendered.
+rather than leaving a blank. An RFC 3339 date or date-time `last_modified` is
+reformatted for reading; anything else is shown as written, so a malformed date
+is visible rather than silently missing. `usage_count` from the OKF source
+family is accepted and not rendered. The full `sources` list, along with
+`verified`, `generated`, the trust tier and the Attested Computation contract,
+travels in `pages.json` for agents.
 
 The generated heading is an ordinary level-two heading, so it joins the on-page
 table of contents, and its id is made unique against the page, since a page may
