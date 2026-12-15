@@ -42,7 +42,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
 
-      # ./action, not abn/okf-wiki/action@v1: a repository consuming its own
+      # ./action, not agync/okf-wiki/action@v1: a repository consuming its own
       # action should not depend on a published ref of itself, and a moving tag
       # would make the site change without this file changing.
       #
@@ -53,12 +53,12 @@ jobs:
         uses: ./action
         with:
           content: docs
-          image: ghcr.io/abn/okf-wiki:latest
+          image: ghcr.io/agync/okf-wiki:latest
           deploy: true
           # The published wiki offers its own source bundle for download.
           bundle: true
           # The adr/ directory keeps its URL and reads as Decisions.
           sections: "adr:Decisions"
-          # Header links on the published site. abn.is and the repository are
+          # Header links on the published site. agync.dev and the repository are
           # external and open in a new tab; Branding is a page of this bundle.
-          nav-links: "abn.is=https://abn.is/,GitHub=https://github.com/abn/okf-wiki,Branding=design/branding.md"
+          nav-links: "agync.dev=https://agync.dev/,GitHub=https://github.com/agync/okf-wiki,Branding=design/branding.md"

@@ -126,6 +126,39 @@ jobs:
           test -f .scratch/wiki/wiki/index.html
           echo "render output looks complete"
 
+  site:
+    name: Landing site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          check-latest: true
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mermaid/package-lock.json
+
+      - name: Build the landing site and branded docs
+        run: make site/build
+
+      - name: Check the site output
+        run: |
+          set -euo pipefail
+          test -f site/dist/index.html
+          test -f site/dist/404.html
+          test -f site/dist/assets/img/og.png
+          test -f site/dist/site.webmanifest
+          test -f site/dist/docs/index.html
+          test -f site/dist/docs/graph.html
+          test -s site/dist/docs/search-index.json
+          test -s site/dist/docs/pages.json
+          echo "site output looks complete"
+
   firefox:
     name: Firefox offline
     runs-on: ubuntu-latest
@@ -164,7 +197,7 @@ jobs:
 
       # Built rather than pulled, since the published tag may lag behind main.
       - name: Build the image the action will run
-        run: make container/build IMAGE=ghcr.io/abn/okf-wiki:ci
+        run: make container/build IMAGE=ghcr.io/agync/okf-wiki:ci
 
       # A nested base, so a project Pages path is exercised.
       - name: Render through the action
@@ -174,7 +207,7 @@ jobs:
           content: docs
           out: _site
           base: /nested/path
-          image: ghcr.io/abn/okf-wiki:ci
+          image: ghcr.io/agync/okf-wiki:ci
 
       # The action's job is passing inputs through; the renderer's own tests
       # cover the output.

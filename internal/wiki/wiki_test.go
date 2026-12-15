@@ -1026,7 +1026,7 @@ func TestTopNavLinks(t *testing.T) {
 		return string(page)
 	}
 
-	page := render("Intro=guide/intro.md,GitHub=https://github.com/abn/okf-wiki")
+	page := render("Intro=guide/intro.md,GitHub=https://github.com/agync/okf-wiki")
 	if !strings.Contains(page, `href="/wiki/guide/intro.html">Intro`) {
 		t.Error("an in-bundle nav link did not resolve to its rendered page")
 	}
@@ -1046,7 +1046,7 @@ func TestTopNavLinks(t *testing.T) {
 		t.Error("the in-wiki block comes after the outbound one in the drawer")
 	}
 
-	if onlyExt := render("GitHub=https://github.com/abn/okf-wiki"); strings.Contains(onlyExt, "On this wiki") {
+	if onlyExt := render("GitHub=https://github.com/agync/okf-wiki"); strings.Contains(onlyExt, "On this wiki") {
 		t.Error("an outbound-only nav shows an empty in-wiki block in the drawer")
 	}
 

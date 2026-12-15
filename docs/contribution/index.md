@@ -96,6 +96,8 @@ GitHub Actions drives quality and release. The workflows live in
 - **container-build**: builds the image with podman, then runs it and checks
   `/healthz` and the wiki page.
 - **render**: renders `docs/` and checks the pages and search index exist.
+- **site**: builds the landing page and branded docs copy into `site/dist` and
+  checks the key output files.
 - **firefox**: renders an offline folder and runs the Firefox `file://` smoke
   test for search, diagrams, charts, the graph and the root redirect.
 - **pre-commit**: runs every hook over the tree.
@@ -105,11 +107,11 @@ image natively on `linux/amd64` and `linux/arm64` runners with podman, pushes
 each as a per-arch tag, then assembles and pushes one multiarch manifest:
 
 ```bash
-podman pull ghcr.io/abn/okf-wiki:latest
+podman pull ghcr.io/agync/okf-wiki:latest
 ```
 
 Registry and image name are set by the `IMAGE_NAME` repository variable
-(a full reference without a tag, for example `ghcr.io/abn/okf-wiki`); the login
+(a full reference without a tag, for example `ghcr.io/agync/okf-wiki`); the login
 registry is derived from it. Publishing uses the workflow `GITHUB_TOKEN`, so no
 extra secrets are required.
 
@@ -158,7 +160,7 @@ job therefore runs the follow-up work itself, in this order:
   listing. The same file runs on a published release and on manual dispatch, so
   a tag pushed or released by other means is repaired too.
 - It dispatches `publish.yml` at the new tag, which publishes
-  `ghcr.io/abn/okf-wiki:vX.Y.Z`. The tag trigger in `publish.yml` still covers a
+  `ghcr.io/agync/okf-wiki:vX.Y.Z`. The tag trigger in `publish.yml` still covers a
   tag pushed by hand.
 
 If a step fails before the release is published, the release stays a draft and

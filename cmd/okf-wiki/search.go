@@ -7,7 +7,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // runSearch queries a rendered site's search catalogue. It reads the files the

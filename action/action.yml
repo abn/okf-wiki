@@ -26,7 +26,7 @@ inputs:
   image:
     description: Container image to render with.
     required: false
-    default: ghcr.io/abn/okf-wiki:latest
+    default: ghcr.io/agync/okf-wiki:latest
   base:
     description: >-
       URL prefix the site is served under. "auto" reads the repository name: a

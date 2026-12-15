@@ -12,7 +12,7 @@ services:
     build:
       context: .
       dockerfile: Containerfile
-    image: ghcr.io/abn/okf-wiki:latest
+    image: ghcr.io/agync/okf-wiki:latest
     ports:
       - "8080:8080"
     volumes:

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // mcpSource is one configured upstream for the standalone federator.

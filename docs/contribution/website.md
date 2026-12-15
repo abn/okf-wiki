@@ -76,8 +76,8 @@ in the shared palette, follow light and dark, and need no external requests.
 Do not add inline style attributes or inline scripts to `site/index.html` or
 `site/404.html`; the strict CSP will block them.
 
-The top-level links point at the final organisation path and the custom
-domain. The container example still names the published image package.
+The top-level links point at the agync organisation path and the custom
+domain. Container examples use the agync image package.
 
 ## Verification
 

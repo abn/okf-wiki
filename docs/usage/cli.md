@@ -207,7 +207,7 @@ There are three paths: the container, a release archive, or `go install`.
 
 ```bash
 podman run --rm --network=host \
-  -v "$(pwd)/docs:/content:ro,Z" ghcr.io/abn/okf-wiki:latest
+  -v "$(pwd)/docs:/content:ro,Z" ghcr.io/agync/okf-wiki:latest
 ```
 
 **A release archive**, with no toolchain and no build step. Every release
@@ -217,7 +217,7 @@ the diagram and chart runtimes under `mermaid/`, so a bundle with diagrams or
 charts renders without reaching for a CDN. `checksums.txt` covers all six:
 
 ```bash
-curl -fsSLO https://github.com/abn/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz
+curl -fsSLO https://github.com/agync/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz
 tar -xzf okf-wiki_linux_amd64.tar.gz
 cd okf-wiki_linux_amd64
 ./okf-wiki serve --content /path/to/bundle
@@ -233,7 +233,7 @@ Swap `linux_amd64` for `linux_arm64`, `darwin_amd64`, `darwin_arm64`,
 **`go install`**, if you have Go 1.25 or newer:
 
 ```bash
-go install github.com/abn/okf-wiki/cmd/okf-wiki@latest
+go install github.com/agync/okf-wiki/cmd/okf-wiki@latest
 ```
 
 `@latest` resolves to the newest tag, which names a release. `@main` resolves to
@@ -250,9 +250,11 @@ an untagged commit prints the last released version, not that commit.
 ## Reading these docs
 
 This bundle is published to Pages at
-<https://abn.github.io/okf-wiki/>, rendered from `main` by the repository's own
-action. If you are reading this page locally, you are reading whatever `docs/`
-holds in your checkout, which may be ahead of or behind what is published.
+<https://agync.github.io/okf-wiki/>, rendered from `main` by the repository's own
+action, and a branded copy is built for the site at
+<https://okf.agync.dev/docs/>. If you are reading this page locally, you are
+reading whatever `docs/` holds in your checkout, which may be ahead of or
+behind what is published.
 
 ## Rendered output
 

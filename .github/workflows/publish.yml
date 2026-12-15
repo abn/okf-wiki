@@ -11,7 +11,7 @@ on:
 # Actions expressions have no split(), so deriving it would need a shell step,
 # and a value that must be kept in step with IMAGE is better stated twice.
 env:
-  IMAGE: ${{ vars.IMAGE_NAME || 'ghcr.io/abn/okf-wiki' }}
+  IMAGE: ${{ vars.IMAGE_NAME || 'ghcr.io/agync/okf-wiki' }}
   REGISTRY: ${{ vars.IMAGE_REGISTRY || 'ghcr.io' }}
 
 permissions:

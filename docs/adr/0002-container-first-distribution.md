@@ -21,7 +21,7 @@ exist now ([0005](0005-release-binaries.md)); the action still runs the image.
 
 ## Decision
 
-The action runs `ghcr.io/abn/okf-wiki:latest` with podman, overridable through
+The action runs `ghcr.io/agync/okf-wiki:latest` with podman, overridable through
 the `image` input and the `IMAGE_NAME` repository variable. The action downloads
 no release artifact.
 
