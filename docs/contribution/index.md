@@ -12,7 +12,7 @@
 
 The `docs/` bundle is the project wiki and is public. It must never contain
 hostnames, absolute home paths, tokens, or internal identifiers. When behaviour
-changes, update the relevant page and add an entry page under `docs/logs/YYYY/MM/`.
+changes, update the relevant page and add an entry page under `docs/logs/YYYY-MM/`.
 
 The entry pages are the change log; `docs/log.md` explains the model and lists no
 entries. Copy the most recent entry for its frontmatter, give it a short title under

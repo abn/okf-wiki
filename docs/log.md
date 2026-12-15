@@ -5,10 +5,10 @@ restructured, or deprecated. It is not the software changelog; a release note
 belongs with the release, and this log records the pages and the behaviour they
 describe.
 
-Each change is one entry page at `logs/YYYY/MM/DD-<slug>.md`, and the entry pages
-are the log. The rail groups them by year and month, and search finds one by a page,
-a file name, or a phrase from the change; no index lists them. This page is written
-by hand, and no tool regenerates it.
+Each change is one entry page at `logs/YYYY-MM/DD-<slug>.md`; older entries remain
+at `logs/YYYY/MM/DD-<slug>.md`. The entry pages are the log. The rail groups them
+by month, and search finds one by a page, a file name, or a phrase from the change;
+no index lists them. This page is written by hand, and no tool regenerates it.
 
 A month directory carries an `index.md` whose first heading names the month, for
 example `# September`. It has no frontmatter and gives the rail its group label; the
@@ -32,8 +32,10 @@ walk every entry in date order across months and years, and skip the month
 indexes. Two entries on the same day order by the time in `date`, then by file
 name. Every other page keeps Previous and Next in section order.
 
-The body carries the detail and links to the pages the change touched. A relative link
-from an entry page climbs three levels, for example `../../../usage/cli.md`.
+The body carries the detail and links to the pages the change touched. A relative
+link from an entry page climbs to the bundle root, for example
+`../../usage/cli.md` from `logs/YYYY-MM/` or `../../../usage/cli.md` from
+`logs/YYYY/MM/`.
 
 To add an entry, copy the most recent page and change its date, slug, fields, and
 body. There is no entry index to update and no generator to run.

@@ -10,8 +10,9 @@ import (
 )
 
 // logEntryPath matches the dated file name docs/log.md prescribes for an entry
-// page, anywhere in the slug so a wiki nested in a tree still matches.
-var logEntryPath = regexp.MustCompile(`(?:^|/)logs/(\d{4})/(\d{2})/(\d{2})-[^/]+$`)
+// page, anywhere in the slug so a wiki nested in a tree still matches. Both the
+// month-grouped logs/YYYY-MM/ layout and the older logs/YYYY/MM/ layout match.
+var logEntryPath = regexp.MustCompile(`(?:^|/)logs/(\d{4})(?:/|-)(\d{2})/(\d{2})-[^/]+$`)
 
 // logDateLayouts are the frontmatter date forms an entry may carry, most
 // specific first. yaml.v3 hands a timestamp to a string field verbatim.
@@ -25,8 +26,8 @@ var logDateLayouts = []string{
 }
 
 // isLogEntry reports whether p is a change log entry: typed "Log Entry", or
-// filed at logs/YYYY/MM/DD-<slug>.md when it carries no type. A month or year
-// index under logs/ is not an entry.
+// filed at logs/YYYY-MM/DD-<slug>.md or logs/YYYY/MM/DD-<slug>.md when it
+// carries no type. A month or year index under logs/ is not an entry.
 func isLogEntry(p Page) bool {
 	if strings.EqualFold(strings.TrimSpace(p.Type), "Log Entry") {
 		return true
@@ -35,8 +36,9 @@ func isLogEntry(p Page) bool {
 }
 
 // logDate is the date a log entry records: its frontmatter date when that
-// parses, otherwise the date in its logs/YYYY/MM/DD- path. The second result is
-// false for a page with neither, which then keeps its section order.
+// parses, otherwise the date in its logs/YYYY-MM/DD- or logs/YYYY/MM/DD- path.
+// The second result is false for a page with neither, which then keeps its
+// section order.
 func logDate(p Page) (time.Time, bool) {
 	if raw := strings.TrimSpace(p.Date); raw != "" {
 		for _, layout := range logDateLayouts {

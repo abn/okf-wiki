@@ -96,7 +96,9 @@ func TestLogEntryDetection(t *testing.T) {
 	}{
 		{Page{Type: "Log Entry", Slug: "notes/x"}, true, ""},
 		{Page{Slug: "logs/2026/11/21-x"}, true, "2026-11-21"},
+		{Page{Slug: "logs/2026-11/21-x"}, true, "2026-11-21"},
 		{Page{Slug: "logs/2026/11/index"}, false, ""},
+		{Page{Slug: "logs/2026-11/index"}, false, ""},
 		{Page{Type: "Concept", Slug: "logs/2026/11/21-x"}, false, "2026-11-21"},
 		{Page{Type: "log entry", Slug: "logs/2026/11/21-x", Date: "2026-11-20T09:30:00Z"}, true, "2026-11-20"},
 		{Page{Type: "Log Entry", Slug: "logs/2026/11/21-x", Date: "soon"}, true, "2026-11-21"},

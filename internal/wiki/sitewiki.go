@@ -1107,6 +1107,12 @@ func (r *Renderer) linkPath(fromSlug, href string) string {
 		}
 		return "/repo/" + encodeURIPath(repoRel) + query + frag
 	}
+	if strings.HasSuffix(target, "/") {
+		if clean == "" || clean == "." {
+			return r.urlBase() + "index.html" + query + frag
+		}
+		return r.urlBase() + encodeURIPath(clean) + "/index.html" + query + frag
+	}
 	encoded := encodeURIPath(clean)
 	if !strings.HasSuffix(clean, ".md") {
 		// Every non-Markdown file in the bundle is copied into the site under

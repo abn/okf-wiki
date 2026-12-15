@@ -34,8 +34,8 @@ flowchart LR
    `/wiki/guide/setup/install.html`. The sidebar follows that structure: pages
    that share a directory are grouped under a disclosure named from it, and its
    `index.md` becomes the group's own heading link. A directory inside a group
-   nests the same way, so a page under `logs/2026/10/` reads as Logs, then 2026,
-   then October, then the page. Groups follow directory order, not the order
+   nests the same way, so a page under `logs/2026-10/` reads as Logs, then
+   October, then the page. Groups follow directory order, not the order
    their pages happen to sort, so a month stays put when an entry title changes.
    Each level opens one group at a time, so a nested rail of many groups stays
    short. A group's pages hang off a hairline rule rather than a deeper indent,
@@ -320,7 +320,8 @@ Some tags label a kind of change rather than a topic: `log`, `update` or
 `fix` on change log entries. They are detected rather than declared: a tag
 counts as a log-kind tag when only log entries carry it and at least a tenth of
 them do. A log entry is a page of type `Log Entry`, or, with no type, a page at
-`logs/YYYY/MM/DD-<slug>`. The catalogue at the bottom of a tag page puts these
+`logs/YYYY-MM/DD-<slug>` or `logs/YYYY/MM/DD-<slug>`. The catalogue at the
+bottom of a tag page puts these
 tags in a separate **Change log** row under the topics, most used first, and a
 topic tag's co-occurring tags leave them out. A topic tag that happens to sit
 on a few log entries, or on any other page, stays in the topic cloud.
