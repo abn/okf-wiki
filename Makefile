@@ -34,7 +34,11 @@ export GOTOOLCHAIN ?= auto
 # The branded copy of the docs published beside the landing page on Cloudflare.
 SITE_BASE ?= /docs/
 SITE_PORT ?= 8788
+# Read from the release manifest so the docs header pill follows the release
+# without a second place to bump.
+SITE_VERSION = $(shell sed -n 's/.*"[^"]*": *"\([^"]*\)".*/\1/p' .release-please-manifest.json)
 SITE_FLAGS = --base $(SITE_BASE) --brand "okf-wiki" --brand-sub docs --title "okf-wiki docs" \
+             --version-tag "v$(SITE_VERSION)" \
              --sections "design:Design,usage:Usage,reference:Reference,contribution:Contribution,adr:Decisions,testbed:Test bed" \
              --nav-links "Website=https://okf.agync.dev/,GitHub=https://github.com/agync/okf-wiki" \
              --theme site/build/theme --vendor mermaid --bundle

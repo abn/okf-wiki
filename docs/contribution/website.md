@@ -42,9 +42,11 @@ make site/clean    # remove site/build and site/dist
 
 `make site/build` runs `make vendor` when the offline diagram and chart
 bundles are absent, renders `docs/` under `/docs/` with `site/build/theme`,
-and assembles `site/dist/`. The render uses Go from the host. On a build image
-whose default Go predates `go.mod`, set `GOTOOLCHAIN=auto` or pick a newer Go
-with the build image's version option.
+and assembles `site/dist/`. The docs header carries a version pill read from
+`.release-please-manifest.json`, so a release bump reaches the rendered site
+with no second edit. The render uses Go from the host. On a build image whose
+default Go predates `go.mod`, set `GOTOOLCHAIN=auto` or pick a newer Go with
+the build image's version option.
 
 For Cloudflare Pages, connect the repository and set the build command to
 `make site/build` and the output directory to `site/dist`. No build step is
