@@ -50,8 +50,12 @@ type Page struct {
 	// Nav overrides the label the sidebar shows for this page. A body title can
 	// be a full sentence while the rail needs a few words, so frontmatter sets
 	// this without changing the page itself.
-	Nav    string
-	Kicker string
+	Nav string
+	// Order places the page within its section; HasOrder keeps an explicit 0
+	// distinct from an unset frontmatter field.
+	Order    int
+	HasOrder bool
+	Kicker   string
 	// TitleHTML is trusted H1 markup, set only by synthetic pages the
 	// renderer builds itself. Frontmatter titles stay plain strings.
 	TitleHTML   string
@@ -568,14 +572,8 @@ func (r *Renderer) loadTopLevel(root, title string) error {
 		sec.Pages = append(sec.Pages, p)
 	}
 	if len(sec.Pages) > 0 {
-		sort.Slice(sec.Pages, func(i, j int) bool {
-			if sec.Pages[i].Slug == "index" {
-				return true
-			}
-			if sec.Pages[j].Slug == "index" {
-				return false
-			}
-			return sec.Pages[i].Slug < sec.Pages[j].Slug
+		sortSectionPages(sec.Pages, "index", func(a, b Page) bool {
+			return a.Slug < b.Slug
 		})
 		r.sections = append(r.sections, sec)
 	}
@@ -606,30 +604,72 @@ func (r *Renderer) loadSection(dir, id, title string) (Section, error) {
 		}
 		sec.Pages = append(sec.Pages, p)
 	}
-	sort.Slice(sec.Pages, func(i, j int) bool {
-		if sec.Pages[i].Slug == id+"/index" {
-			return true
+	sortSectionPages(sec.Pages, id+"/index", func(a, b Page) bool {
+		if a.Title != b.Title {
+			return a.Title < b.Title
 		}
-		if sec.Pages[j].Slug == id+"/index" {
-			return false
-		}
-		return sec.Pages[i].Title < sec.Pages[j].Title
+		return a.Slug < b.Slug
 	})
 	return sec, nil
+}
+
+// sortSectionPages orders a section's pages with its index first, then any
+// explicit order from frontmatter, lowest first. Unordered pages follow the
+// ordered ones and ties fall back to the section's usual order.
+func sortSectionPages(pages []Page, indexSlug string, fallback func(a, b Page) bool) {
+	sort.Slice(pages, func(i, j int) bool {
+		a, b := pages[i], pages[j]
+		if a.Slug == indexSlug || b.Slug == indexSlug {
+			return a.Slug == indexSlug && b.Slug != indexSlug
+		}
+		if a.HasOrder || b.HasOrder {
+			if !a.HasOrder {
+				return false
+			}
+			if !b.HasOrder {
+				return true
+			}
+			if a.Order != b.Order {
+				return a.Order < b.Order
+			}
+		}
+		return fallback(a, b)
+	})
+}
+
+// pageOrder is the optional frontmatter order. Only a YAML integer sets it;
+// another value type leaves the page unordered.
+type pageOrder struct {
+	Set   bool
+	Value int
+}
+
+func (o *pageOrder) UnmarshalYAML(n *yaml.Node) error {
+	if n.Kind != yaml.ScalarNode || n.Tag != "!!int" {
+		return nil
+	}
+	var v int
+	if err := n.Decode(&v); err != nil {
+		return nil
+	}
+	o.Set = true
+	o.Value = v
+	return nil
 }
 
 // frontmatter holds the OKF v0.2 fields the renderer consumes. An unparsable
 // block is not an error: the page falls back to its first heading for a title.
 type frontmatter struct {
-	Title       string   `yaml:"title"`
-	Nav         string   `yaml:"nav"`
-	Type        string   `yaml:"type"`
-	Description string   `yaml:"description"`
-	Status      string   `yaml:"status"`
-	Tags        []string `yaml:"tags"`
-	StaleAfter  string   `yaml:"stale_after"`
-	Date        string   `yaml:"date"`
-	Sources     []Source `yaml:"sources"`
+	Title       string    `yaml:"title"`
+	Nav         string    `yaml:"nav"`
+	Order       pageOrder `yaml:"order"`
+	Type        string    `yaml:"type"`
+	Description string    `yaml:"description"`
+	Status      string    `yaml:"status"`
+	Tags        []string  `yaml:"tags"`
+	StaleAfter  string    `yaml:"stale_after"`
+	Date        string    `yaml:"date"`
+	Sources     []Source  `yaml:"sources"`
 	Generated   struct {
 		By string `yaml:"by"`
 		At string `yaml:"at"`
@@ -657,6 +697,10 @@ func (r *Renderer) parsePage(section, slug, file string) (Page, error) {
 		GeneratedAt: fm.Generated.At,
 		Title:       fm.Title,
 		Nav:         fm.Nav,
+	}
+	if fm.Order.Set {
+		p.Order = fm.Order.Value
+		p.HasOrder = true
 	}
 
 	doc := r.md.Parser().Parse(text.NewReader(body))
