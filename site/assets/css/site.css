@@ -357,7 +357,7 @@ mark { background: var(--accent-tint); color: var(--text); border-radius: 3px; p
 .sub code, .scope-note code, .extras code, .check-list code { color: var(--text); }
 
 /* Pipeline */
-.pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.pipeline { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; }
 .pipeline li {
   position: relative;
   padding: 18px 18px 16px;
@@ -367,8 +367,8 @@ mark { background: var(--accent-tint); color: var(--text); border-radius: 3px; p
 }
 .pipeline li + li::before {
   content: "\2192";
-  position: absolute; left: -20px; top: 50%; transform: translateY(-50%);
-  width: 20px; text-align: center;
+  position: absolute; left: -28px; top: 50%; transform: translateY(-50%);
+  width: 28px; text-align: center;
   font: 14px var(--font-ui); color: var(--text-4);
   background: var(--bg);
 }
@@ -755,10 +755,10 @@ mark { background: var(--accent-tint); color: var(--text); border-radius: 3px; p
 .lost p:not(.eyebrow) { max-width: 50ch; margin-bottom: 24px; color: var(--text-3); font-size: 17px; }
 
 @media (max-width: 980px) {
-  .pipeline { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .pipeline { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .pipeline li + li::before {
-    content: "\2193"; left: 22px; top: -24px; transform: none;
-    width: auto; height: 24px; display: grid; place-items: center;
+    content: "\2193"; left: 22px; top: -28px; transform: none;
+    width: auto; height: 28px; display: grid; place-items: center;
   }
   .agent-grid { grid-template-columns: minmax(0, 1fr); }
   .split { grid-template-columns: minmax(0, 1fr); }

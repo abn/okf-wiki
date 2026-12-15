@@ -13,8 +13,9 @@ version without a second file to bump. The site theme sets the version pill in
 the code face to match the wordmark.
 
 The landing page's container quick start now documents its health endpoint and
-the `OKF_WIKI_MCP` switch, and the mobile feature visual keeps both the Mermaid
-and Vega-Lite examples visible.
+the `OKF_WIKI_MCP` switch, the feature visual keeps both the Mermaid and
+Vega-Lite examples visible on mobile, and the pipeline gaps leave room around
+the step arrows so they do not crowd the card borders.
 
 [Landing page and Cloudflare build](../../../contribution/website.md) records
 the version tag source.
