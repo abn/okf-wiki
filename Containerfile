@@ -19,7 +19,7 @@ COPY internal ./internal
 RUN CGO_ENABLED=0 go build -trimpath -ldflags "-s -w" -o /out/okf-wiki ./cmd/okf-wiki
 
 # ---- runtime ----------------------------------------------------------------
-FROM docker.io/library/alpine:3.24
+FROM docker.io/library/alpine:3.25
 RUN adduser -D -u 10001 okf
 COPY --from=build /out/okf-wiki /usr/local/bin/okf-wiki
 COPY --from=vendor /vendor/mermaid-bundle.min.mjs /app/vendor/mermaid-bundle.min.mjs
