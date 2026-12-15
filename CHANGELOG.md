@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.0](https://github.com/abn/okf-wiki/compare/v1.4.1...v1.5.0) (2026-12-15)
+
+
+### Features
+
+* **render:** order pages with frontmatter ([f0008d7](https://github.com/abn/okf-wiki/commit/f0008d74e451398e1718df8f1bd8ea9b06658661))
+
 ## [1.4.1](https://github.com/abn/okf-wiki/compare/v1.4.0...v1.4.1) (2026-12-11)
 
 
