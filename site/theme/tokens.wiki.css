@@ -1,0 +1,173 @@
+/* Maps the shared palette in assets/css/tokens.css onto the wiki theme's
+   tokens. The shared file is concatenated ahead of this one by
+   `make site/build`, so a colour edits in one place. Corners, spacing and the
+   embedded paper layout stay inherited. */
+
+:root {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-bg-elevated: var(--surface);
+  --color-surface-sunken: var(--sunken);
+  --color-surface-sunken-deep: var(--sunken-deep);
+  --color-text: var(--text);
+  --color-heading: var(--text);
+  --color-text-muted: var(--text-3);
+  --color-text-faint: var(--text-4);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
+  --color-scrim: rgba(12, 16, 14, 0.48);
+
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-ring: var(--line-strong);
+  --color-current-tint: var(--accent-soft);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  --color-code-bg: var(--code-bg);
+  --color-code-fg: var(--code-fg);
+  --color-code-line: var(--line-strong);
+  --color-inline-code-bg: var(--sunken);
+  --color-inline-code-fg: var(--text);
+  --color-selection-bg: var(--accent-tint);
+  --color-selection-fg: var(--text);
+  --color-mark: var(--accent-tint);
+  --color-mark-ink: var(--text);
+
+  --status-success-tint: var(--accent-soft);
+  --status-success-line: var(--line);
+  --status-success-text: var(--ok);
+  --status-info-tint: var(--sunken);
+  --status-info-line: var(--line);
+  --status-info-text: var(--info);
+  --status-warn-tint: var(--sunken);
+  --status-warn-line: var(--line);
+  --status-warn-text: var(--warn);
+  --status-danger-tint: var(--sunken);
+  --status-danger-line: var(--line);
+  --status-danger-text: var(--crit);
+  --status-neutral-tint: var(--sunken);
+  --status-neutral-line: var(--line);
+  --status-neutral-text: var(--text-3);
+
+  --diagram-font: var(--font-ui);
+  --diagram-ground: var(--bg);
+  --diagram-surface: var(--sunken);
+  --diagram-surface-alt: var(--surface);
+  --diagram-ink: var(--text);
+  --diagram-muted: var(--text-3);
+  --diagram-line: var(--line-strong);
+  --diagram-accent: var(--accent);
+  --diagram-accent-soft: var(--accent-soft);
+  --diagram-accent-ink: var(--accent-text);
+  --diagram-accent-2: var(--viz-green);
+  --diagram-accent-3: var(--viz-green);
+  --diagram-yellow: var(--viz-yellow);
+  --diagram-cyan: var(--viz-cyan);
+  --diagram-red: var(--crit);
+  --diagram-amber: var(--warn);
+  --diagram-green: var(--viz-green);
+  --diagram-blue: var(--viz-blue);
+  --diagram-violet: var(--viz-violet);
+  --diagram-pink: var(--viz-pink);
+
+  --chart-font: var(--font-ui);
+  --chart-ink: var(--color-text);
+  --chart-muted: var(--color-text-muted);
+  --chart-grid: var(--color-line);
+  --chart-axis: var(--color-line-control);
+  --chart-1: var(--series-1);
+  --chart-2: var(--series-2);
+  --chart-3: var(--series-3);
+  --chart-4: var(--series-4);
+  --chart-5: var(--series-5);
+  --chart-6: var(--series-6);
+
+  --lb-bg: #080C0A;
+  --lb-bar: #101612;
+  --lb-line: #263029;
+  --lb-line-strong: #3A463E;
+  --lb-text: #F1F5F2;
+  --lb-muted: #A4B0A8;
+  --lb-faint: #8F9C93;
+  --lb-accent: var(--accent-bright);
+  --lb-accent-line: #24543A;
+  --lb-hint: #8F9C93;
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-body: 1rem;
+  --text-lg: 1.125rem;
+  --text-h3: 1.25rem;
+  --text-h2: 1.5rem;
+  --text-h1: clamp(2.25rem, 1.5rem + 2.4vw, 3rem);
+  --text-h1-long: clamp(1.625rem, 1.2rem + 1.4vw, 2.25rem);
+  --lh-tight: 1.12;
+  --lh-snug: 1.25;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.6;
+  --ls-display: -0.03em;
+  --ls-tight: -0.02em;
+  --ls-snug: -0.01em;
+  --measure: 68ch;
+
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 22px;
+  --radius-pill: 999px;
+
+  --shadow-sm: 0 1px 2px rgba(10, 10, 10, 0.05), 0 0 1px rgba(10, 10, 10, 0.27);
+  --shadow-md: 0 4px 8px -2px rgba(10, 10, 10, 0.08), 0 2px 4px -2px rgba(10, 10, 10, 0.06);
+  --shadow-lg: 0 10px 15px -3px rgba(10, 10, 10, 0.1), 0 4px 6px -4px rgba(10, 10, 10, 0.1);
+
+  --dur-fast: 120ms;
+  --dur: 180ms;
+  --dur-slow: 280ms;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-strong: cubic-bezier(0.23, 1, 0.32, 1);
+
+  --z-base: 0;
+  --z-sticky: 10;
+  --z-header: 30;
+  --z-overlay: 40;
+  --z-skip-link: 50;
+  --z-lightbox: 60;
+}
+
+/* Match the landing header: the mark is a rounded tile and the name is set in
+   the code face, lowercase. */
+html .brand { gap: 10px; }
+html .brand-mark { border-radius: 7px; }
+html .wordmark {
+  font: 600 1.125rem/1 var(--font-code);
+  letter-spacing: -0.03em;
+  color: var(--color-heading);
+}
+html .brand-sub { font-family: var(--font-code); }
+html .side-title-link,
+html .side-subsum a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+}
+html .prose td:first-child > code:only-child { white-space: nowrap; }
+html .prose td code { overflow-wrap: normal; }

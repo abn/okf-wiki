@@ -188,6 +188,9 @@ make render       # render docs/ to .scratch/wiki
 make vendor       # build the offline mermaid bundle (needs node)
 make screenshots  # capture the README images (needs Playwright and Chrome)
 make social-card  # render the GitHub social preview cards (needs Chrome)
+make site/build   # render docs with the branded theme and assemble site/dist
+make site/serve   # serve site/dist on 127.0.0.1:8788
+make site/brand   # render the landing icons and share card (needs Chrome)
 make container/build
 ```
 

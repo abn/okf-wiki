@@ -1,0 +1,13 @@
+{
+  "name": "okf-wiki",
+  "version": "1.0.0",
+  "description": "okf-wiki's ink green and warm paper over the default paper theme, with self-hosted Figtree, Inter and JetBrains Mono.",
+  "slots": { "head": "head.html" },
+  "assets": {
+    "tokens.css": { "mode": "replace" },
+    "fonts.css": { "mode": "replace" },
+    "fonts/": { "mode": "replace" },
+    "brand-mark.svg": { "mode": "replace" },
+    "favicon.svg": { "mode": "replace" }
+  }
+}

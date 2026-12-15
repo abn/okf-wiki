@@ -1,0 +1,166 @@
+/* Shared palette for the landing page and the rendered documentation. The
+   theme at site/theme concatenates this file with tokens.wiki.css so both
+   surfaces follow one set of colours. Warm paper and stone hold the reading
+   surface; ink green carries identity, links and focus; status colours always
+   travel with a word. */
+
+:root {
+  color-scheme: light;
+
+  --bg: #F8F7F3;
+  --surface: #FFFFFF;
+  --sunken: #F1F0EA;
+  --sunken-deep: #EAE8DF;
+
+  --line: #E4E2D8;
+  --line-strong: #CECBC0;
+  --line-control: #7D857F;
+
+  --text: #141815;
+  --text-2: #333B35;
+  --text-3: #545D56;
+  --text-4: #646D66;
+
+  --accent: #176B45;
+  --accent-hover: #115537;
+  --accent-text: #14603D;
+  --accent-soft: #EAF4EE;
+  --accent-tint: #D9EDE1;
+  --accent-bright: #5FD68C;
+  --on-accent: #FFFFFF;
+
+  --ok: #176B45;
+  --warn: #8A5A00;
+  --crit: #A53A24;
+  --info: #1F5A8A;
+
+  --focus-ring: #176B45;
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 2px;
+
+  --code-bg: #111815;
+  --code-fg: #E8F0EA;
+  --code-dim: #9BA9A0;
+  --code-key: #8FD9B0;
+  --code-string: #E9C77E;
+  --code-comment: #8B9A90;
+  --code-rule: rgba(255, 255, 255, 0.12);
+  --code-faint: rgba(255, 255, 255, 0.52);
+
+  --series-1: #176B45;
+  --series-2: #1F5A8A;
+  --series-3: #B06A12;
+  --series-4: #A53A24;
+  --series-5: #6D4AA8;
+  --series-6: #5B6660;
+
+  --viz-blue: #7FB2E5;
+  --viz-violet: #B8A6F5;
+  --viz-pink: #F2A7C7;
+  --viz-green: #86EFAC;
+  --viz-yellow: #F3C83D;
+  --viz-cyan: #67E8F9;
+
+  --font-display: "Figtree", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-code: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  --gutter: clamp(16px, 4vw, 32px);
+  --band: clamp(64px, 9vw, 108px);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+
+    --bg: #0C100E;
+    --surface: #131915;
+    --sunken: #0F1411;
+    --sunken-deep: #080B09;
+
+    --line: #263029;
+    --line-strong: #3A463E;
+    --line-control: #6E7D73;
+
+    --text: #F1F5F2;
+    --text-2: #D4DDD7;
+    --text-3: #A4B0A8;
+    --text-4: #8F9C93;
+
+    --accent: #6BD99D;
+    --accent-hover: #8AE3AE;
+    --accent-text: #84E3AE;
+    --accent-soft: #15261C;
+    --accent-tint: #193020;
+    --accent-bright: #5FD68C;
+    --on-accent: #07130C;
+
+    --ok: #6BD99D;
+    --warn: #F2C14E;
+    --crit: #F29B8A;
+    --info: #93C5FD;
+
+    --focus-ring: #6BD99D;
+
+    --code-bg: #080C0A;
+    --code-fg: #E8F0EA;
+    --code-dim: #96A59B;
+    --code-key: #8FD9B0;
+    --code-string: #E9C77E;
+    --code-comment: #8B9A90;
+
+    --series-1: #6BD99D;
+    --series-2: #93C5FD;
+    --series-3: #F2C14E;
+    --series-4: #F29B8A;
+    --series-5: #C4B5FD;
+    --series-6: #B7C4BC;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0C100E;
+  --surface: #131915;
+  --sunken: #0F1411;
+  --sunken-deep: #080B09;
+
+  --line: #263029;
+  --line-strong: #3A463E;
+  --line-control: #6E7D73;
+
+  --text: #F1F5F2;
+  --text-2: #D4DDD7;
+  --text-3: #A4B0A8;
+  --text-4: #8F9C93;
+
+  --accent: #6BD99D;
+  --accent-hover: #8AE3AE;
+  --accent-text: #84E3AE;
+  --accent-soft: #15261C;
+  --accent-tint: #193020;
+  --accent-bright: #5FD68C;
+  --on-accent: #07130C;
+
+  --ok: #6BD99D;
+  --warn: #F2C14E;
+  --crit: #F29B8A;
+  --info: #93C5FD;
+
+  --focus-ring: #6BD99D;
+
+  --code-bg: #080C0A;
+  --code-fg: #E8F0EA;
+  --code-dim: #96A59B;
+  --code-key: #8FD9B0;
+  --code-string: #E9C77E;
+  --code-comment: #8B9A90;
+
+  --series-1: #6BD99D;
+  --series-2: #93C5FD;
+  --series-3: #F2C14E;
+  --series-4: #F29B8A;
+  --series-5: #C4B5FD;
+  --series-6: #B7C4BC;
+}

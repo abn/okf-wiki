@@ -27,9 +27,21 @@ BRANDING   = --brand $(BRAND) --brand-sub $(SUB) --title $(TITLE) --base $(BASE)
 
 # Keep the Go build cache inside the workspace (sandbox-friendly).
 export GOCACHE ?= $(CURDIR)/.scratch/gocache
+# Cloudflare's build image can start on an older Go and fetch the toolchain in
+# go.mod when auto switching is allowed.
+export GOTOOLCHAIN ?= auto
+
+# The branded copy of the docs published beside the landing page on Cloudflare.
+SITE_BASE ?= /docs/
+SITE_PORT ?= 8788
+SITE_FLAGS = --base $(SITE_BASE) --brand "okf-wiki" --brand-sub docs --title "okf-wiki docs" \
+             --sections "design:Design,usage:Usage,reference:Reference,contribution:Contribution,adr:Decisions,testbed:Test bed" \
+             --nav-links "Website=https://okf.agync.dev/,GitHub=https://github.com/agync/okf-wiki" \
+             --theme site/build/theme --vendor mermaid --bundle
 
 .PHONY: setup vendor build test vet fmt lint check run render render-themed firefox \
-        screenshots social-card container/build container/run container/shell clean help
+        screenshots social-card container/build container/run container/shell clean help \
+        site/vendor site/theme-build site/build site/brand site/serve site/clean
 
 ##@ Bootstrap
 
@@ -101,6 +113,42 @@ check: lint test ## Full gate: format, vet, tests
 
 clean: ## Remove build output and the vendor bundle
 	rm -rf bin $(OUT) mermaid/node_modules mermaid/mermaid-bundle.min.mjs mermaid/mermaid-bundle.min.js mermaid/vega-bundle.min.js
+
+##@ Site
+
+site/vendor: ## Ensure the offline diagram and chart bundles exist
+	@if [ ! -s mermaid/mermaid-bundle.min.mjs ] || [ ! -s mermaid/mermaid-bundle.min.js ] || [ ! -s mermaid/vega-bundle.min.js ]; then $(MAKE) vendor; fi
+
+site/theme-build: ## Assemble the docs theme layered over the embedded paper theme
+	rm -rf site/build/theme
+	mkdir -p site/build/theme/assets/fonts
+	cp site/theme/theme.json site/theme/head.html site/theme/tokens.wiki.css site/build/theme/
+	cp site/theme/assets/fonts.css site/build/theme/assets/
+	cp site/brand/mark.svg site/build/theme/assets/brand-mark.svg
+	cp site/brand/mark.svg site/build/theme/assets/favicon.svg
+	cp -r site/assets/fonts/. site/build/theme/assets/fonts/
+	cat site/assets/css/tokens.css site/theme/tokens.wiki.css > site/build/theme/assets/tokens.css
+
+site/build: site/vendor site/theme-build ## Render docs with the branded theme and assemble site/dist
+	rm -rf site/build/render site/dist
+	mkdir -p site/build/render site/dist/docs site/dist/assets/img
+	go run ./cmd/okf-wiki render --content docs --out site/build/render $(SITE_FLAGS)
+	cp -r site/build/render/docs/. site/dist/docs/
+	cp site/index.html site/404.html site/_headers site/robots.txt site/sitemap.xml site/site.webmanifest site/dist/
+	cp site/brand/mark.svg site/dist/favicon.svg
+	cp site/brand/favicon-32.png site/brand/apple-touch-icon.png site/dist/
+	cp -r site/assets/css site/assets/js site/assets/fonts site/dist/assets/
+	cp site/assets/img/og.png site/dist/assets/img/
+	chmod -R a+rX site/dist
+
+site/brand: ## Render the landing icons and share card from site/brand (needs Chrome)
+	python3 scripts/capture-site-brand.py
+
+site/serve: site/build ## Serve site/dist locally on 127.0.0.1:$(SITE_PORT)
+	python3 -m http.server --directory site/dist --bind 127.0.0.1 $(SITE_PORT)
+
+site/clean: ## Remove generated site output
+	rm -rf site/build site/dist
 
 ##@ Container
 
