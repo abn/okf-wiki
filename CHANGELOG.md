@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.6.0](https://github.com/agync/okf-wiki/compare/v1.5.0...v1.6.0) (2026-12-15)
+
+
+### Features
+
+* **render:** support OKF v0.3 bundles ([f99fcf3](https://github.com/agync/okf-wiki/commit/f99fcf3a4c482727a31618570c2104ed566e61aa))
+* **site:** add landing page and Cloudflare build ([b6b41cb](https://github.com/agync/okf-wiki/commit/b6b41cb2655393e8a1e2b98dd75866f55a7d61d8))
+
 ## [1.5.0](https://github.com/agync/okf-wiki/compare/v1.4.1...v1.5.0) (2026-12-15)
 
 
