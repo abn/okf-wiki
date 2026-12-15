@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 func testMCPServer(t *testing.T) *mcpServer {

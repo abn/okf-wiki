@@ -11,18 +11,18 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/abn/okf-wiki/actions/workflows/ci.yml"><img src="https://github.com/abn/okf-wiki/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://abn.github.io/okf-wiki/"><img src="https://img.shields.io/badge/docs-abn.github.io%2Fokf--wiki-2ea44f" alt="Docs"></a>
-  <a href="https://deepwiki.com/abn/okf-wiki"><img src="https://img.shields.io/badge/Ask-DeepWiki-6E56CF" alt="Ask DeepWiki"></a>
-  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/abn/okf-wiki" alt="Go version"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/abn/okf-wiki" alt="License"></a>
-  <a href="https://github.com/abn/okf-wiki/pkgs/container/okf-wiki"><img src="https://img.shields.io/badge/ghcr.io-abn%2Fokf--wiki-2496ED?logo=podman&amp;logoColor=white" alt="Container image"></a>
+  <a href="https://github.com/agync/okf-wiki/actions/workflows/ci.yml"><img src="https://github.com/agync/okf-wiki/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://okf.agync.dev/docs/"><img src="https://img.shields.io/badge/docs-okf.agync.dev-2ea44f" alt="Docs"></a>
+  <a href="https://deepwiki.com/agync/okf-wiki"><img src="https://img.shields.io/badge/Ask-DeepWiki-6E56CF" alt="Ask DeepWiki"></a>
+  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/agync/okf-wiki" alt="Go version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/agync/okf-wiki" alt="License"></a>
+  <a href="https://github.com/agync/okf-wiki/pkgs/container/okf-wiki"><img src="https://img.shields.io/badge/ghcr.io-agync%2Fokf--wiki-2496ED?logo=podman&amp;logoColor=white" alt="Container image"></a>
 </p>
 
 <p align="center">
-  <a href="https://abn.github.io/okf-wiki/"><strong>Open the live wiki</strong></a>
+  <a href="https://okf.agync.dev/docs/"><strong>Open the live wiki</strong></a>
   ·
-  <a href="https://abn.github.io/okf-wiki/overview.html">Documentation</a>
+  <a href="https://okf.agync.dev/docs/overview.html">Documentation</a>
   ·
   <a href="#quick-start">Quick start</a>
 </p>
@@ -86,7 +86,7 @@ podman run --rm -p 8080:8080 \
   -v "$PWD/docs:/content:ro" \
   -v "$PWD/themes/acme:/theme:ro" \
   -e OKF_WIKI_THEME=/theme \
-  ghcr.io/abn/okf-wiki:latest
+  ghcr.io/agync/okf-wiki:latest
 ```
 
 A theme restates only what it changes. Add `,Z` to both mounts on an SELinux
@@ -107,9 +107,9 @@ breadcrumb, and the phone layout.
 Container, with no Go toolchain and no build step:
 
 ```bash
-git clone --depth 1 https://github.com/abn/okf-wiki.git
+git clone --depth 1 https://github.com/agync/okf-wiki.git
 cd okf-wiki
-podman run --rm -p 8080:8080 -v "$PWD/docs:/content:ro" ghcr.io/abn/okf-wiki:latest
+podman run --rm -p 8080:8080 -v "$PWD/docs:/content:ro" ghcr.io/agync/okf-wiki:latest
 # open http://127.0.0.1:8080/wiki/
 ```
 
@@ -117,10 +117,10 @@ The same command works with `docker`. On an SELinux host, append `,Z` to the
 mount: `-v "$PWD/docs:/content:ro,Z"`. Replace `$PWD/docs` with any OKF bundle.
 
 Prebuilt binaries, for linux, macOS and Windows on amd64 and arm64, are on the
-[releases page](https://github.com/abn/okf-wiki/releases/latest):
+[releases page](https://github.com/agync/okf-wiki/releases/latest):
 
 ```bash
-curl -fsSLO https://github.com/abn/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz
+curl -fsSLO https://github.com/agync/okf-wiki/releases/latest/download/okf-wiki_linux_amd64.tar.gz
 tar -xzf okf-wiki_linux_amd64.tar.gz
 cd okf-wiki_linux_amd64
 ./okf-wiki serve --content /path/to/bundle
@@ -128,7 +128,7 @@ cd okf-wiki_linux_amd64
 ```
 
 The archive carries the diagram runtime, so a bundle with diagrams needs no CDN
-call. With Go 1.25 or newer, `go install github.com/abn/okf-wiki/cmd/okf-wiki@latest`
+call. With Go 1.25 or newer, `go install github.com/agync/okf-wiki/cmd/okf-wiki@latest`
 builds the same binary from source and puts it in `$(go env GOPATH)/bin`. Point
 `--content` at any OKF bundle; `make run` does the same from a checkout and
 opens the browser.
@@ -160,7 +160,7 @@ contract.
 ## GitHub Actions
 
 ```yaml
-- uses: abn/okf-wiki/action@main
+- uses: agync/okf-wiki/action@main
   with:
     content: docs
     deploy: true    # omit to build only
@@ -172,9 +172,11 @@ published. See [docs/usage/github-action.md](docs/usage/github-action.md).
 
 ## Documentation
 
-- Live wiki: <https://abn.github.io/okf-wiki/>
+- Live site: <https://okf.agync.dev/>
+- Live wiki: <https://okf.agync.dev/docs/>
+- Wiki on GitHub Pages: <https://agync.github.io/okf-wiki/>
 - Source bundle: [`docs/`](docs/index.md), rendered by this tool
-- DeepWiki: <https://deepwiki.com/abn/okf-wiki>
+- DeepWiki: <https://deepwiki.com/agync/okf-wiki>
 - Command line, container, offline folder, multi-site, graph, and MCP:
   [docs/usage/index.md](docs/usage/index.md)
 - Every flag and environment variable:

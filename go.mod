@@ -1,4 +1,4 @@
-module github.com/abn/okf-wiki
+module github.com/agync/okf-wiki
 
 go 1.25
 

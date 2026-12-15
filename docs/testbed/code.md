@@ -66,7 +66,7 @@ $ make check
 gofmt -w cmd internal
 go vet ./...
 go test ./...
-ok  github.com/abn/okf-wiki/internal/wiki
+ok  github.com/agync/okf-wiki/internal/wiki
 ```
 
 ## Inline code

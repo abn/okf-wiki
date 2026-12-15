@@ -20,7 +20,7 @@ and are repointed on every release.
 ```yaml
 - uses: actions/checkout@v7
 
-- uses: abn/okf-wiki/action@main
+- uses: agync/okf-wiki/action@main
   with:
     content: docs
 ```
@@ -65,7 +65,7 @@ jobs:
       - uses: actions/checkout@v7
 
       - id: deploy
-        uses: abn/okf-wiki/action@main
+        uses: agync/okf-wiki/action@main
         with:
           content: docs
           deploy: true
@@ -86,7 +86,7 @@ yourself.
 | `out` | `_site` | build output directory |
 | `theme` | empty | theme directory in the repository |
 | `theme-ref` | empty | shared theme as `owner/repo@ref` |
-| `image` | `ghcr.io/abn/okf-wiki:latest` | image to render with |
+| `image` | `ghcr.io/agync/okf-wiki:latest` | image to render with |
 | `base` | `auto` | URL prefix the site is served under |
 | `brand` | `okf-wiki` | wordmark |
 | `brand-sub` | `docs` | subtitle label |
@@ -144,7 +144,7 @@ wikis. It takes precedence over `theme`.
 
 ```yaml
 with:
-  theme-ref: abn/okf-theme@v1
+  theme-ref: agync/okf-theme@v1
 ```
 
 See [`reference/themes.md`](../reference/themes.md) for the manifest contract.

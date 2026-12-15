@@ -9,7 +9,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // runSimilar plans a capture against a bundle: it answers whether a draft

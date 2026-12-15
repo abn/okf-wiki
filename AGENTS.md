@@ -28,7 +28,7 @@ serves it, as a binary or a container. The design lives in
 - Keep changes scoped: state the scope in one sentence first, and stay inside it.
 - Refer to a container image by its fully qualified name everywhere, including
   prose, examples, the Makefile, the `FROM` lines in the `Containerfile`, and its
-  `# syntax=` directive. Our images are `ghcr.io/abn/<repo>:<tag>`; Docker Hub
+  `# syntax=` directive. Our images are `ghcr.io/agync/<repo>:<tag>`; Docker Hub
   base images are `docker.io/library/<repo>:<tag>`. Never the short
   `okf-wiki:latest` or `alpine:3.20` forms, which resolve against whatever
   registry happens to be configured and silently pull the wrong thing.

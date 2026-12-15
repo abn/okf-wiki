@@ -22,7 +22,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // Version is the binary's release. Release Please bumps this constant in the

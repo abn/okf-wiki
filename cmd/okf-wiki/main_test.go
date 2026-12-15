@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // The second positional argument used to be unreachable. --out has a real

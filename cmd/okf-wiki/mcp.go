@@ -13,7 +13,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/abn/okf-wiki/internal/wiki"
+	"github.com/agync/okf-wiki/internal/wiki"
 )
 
 // mcpServer exposes the rendered corpus over the Model Context Protocol stdio

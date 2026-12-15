@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-IMAGE   ?= ghcr.io/abn/okf-wiki:latest
+IMAGE   ?= ghcr.io/agync/okf-wiki:latest
 CONTENT ?= docs
 OUT     ?= .scratch/wiki
 PORT    ?= 8080
